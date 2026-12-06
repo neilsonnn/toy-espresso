@@ -1,0 +1,14 @@
+# Local dependencies and generated output
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.vite/
+
+# Local render snapshots and comparison captures (dev server /__snap)
+.snapshots/
+
+# Local environment and logs
+.env
+.env.*
+*.log

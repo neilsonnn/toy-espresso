@@ -1,0 +1,9 @@
+{
+  "fStop": 2.8,
+  "bounces": 8,
+  "render": {
+    "frameMs": 8,
+    "revealSamples": 1,
+    "maxSamples": 192
+  }
+}

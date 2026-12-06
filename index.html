@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Espresso — path traced</title>
+  </head>
+  <body>
+    <div id="frame">
+      <canvas id="c"></canvas>
+      <img id="ref" src="./reference.webp" alt="" />
+    </div>
+    <div id="hud">
+      <div id="title">Espresso</div>
+      <div id="status">starting…</div>
+      <div id="hint">drag to orbit · scroll to dolly · R reference overlay · F reset view</div>
+    </div>
+    <div id="fail"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
