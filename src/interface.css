@@ -250,6 +250,7 @@ body.side-panel #panel {
 #rendererSwitch {
   font-weight: 600;
 }
+#rendererSwitch:has(:disabled),
 .kit-options,
 #panel[data-kit] .three-options,
 #panel[data-kit] label:has(:is(#upscale, #ratio, #sharpness, #wear, #grain, #clay)),

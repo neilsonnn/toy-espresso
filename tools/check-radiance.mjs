@@ -36,7 +36,45 @@ try {
     assert.equal(await page.locator('.radiance-frame').isVisible(), id === 'radiance')
     console.log(await status())
   }
-  await page.goto(url)
+  // Hold the scene download until the poster and progress line are visible.
+  let release
+  const waitForPoster = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/linea.mesh',
+    async (route) => {
+      await waitForPoster
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  await page.goto(url + '?viewport=50', { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#loading.running')
+  await page.locator('#opening').evaluate((img) => img.decode())
+  assert.equal(await page.getAttribute('#opening', 'src'), './radiance-portrait.webp')
+  const bar = await page.locator('#loading').boundingBox()
+  assert.deepEqual(bar, { x: 0, y: 809, width: 1400, height: 1 })
+  assert.equal(
+    await page.locator('#loading').evaluate((el) => getComputedStyle(el, '::before').backgroundColor),
+    'rgb(255, 255, 255)',
+  )
+  await snapshot('loading')
+  release()
+  await page.waitForSelector('#opening', { state: 'detached' })
+  await engine('radiance')
+  assert.equal(await page.locator('#loading').count(), 0)
+  const startup = await page.evaluate(() =>
+    performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()),
+  )
+  assert.deepEqual(
+    startup.filter((n) => /(phone|wide|portrait)\.webp$/.test(n)),
+    ['radiance-portrait.webp'],
+  )
+  assert.ok(!startup.some((n) => n.endsWith('.tza')))
+  assert.equal(loads, 1)
+  loads = 0
+  await page.goto(url + '?radiance=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached' })
   await page.waitForSelector('#opening', { state: 'detached' })
   await engine('three')

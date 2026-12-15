@@ -6,20 +6,35 @@
     <meta name="theme-color" content="#171518" />
     <title>Espresso — Linea Classic EE</title>
     <link rel="icon" href="data:," />
+    <script>
+      // Make the renderer and poster choice together, before fetching the scene.
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      const installed =
+        ['127.0.0.1', 'localhost'].includes(location.hostname) &&
+        !!document.querySelector('meta[name="espresso-local-kit"]')
+      const useKit = installed && params.get('radiance') !== '0'
+      root.dataset.defaultRenderer = installed ? 'radiance' : 'three'
+      root.dataset.openingRenderer = useKit ? 'radiance' : 'three'
+      const posterSource = () => {
+        const aspect = innerWidth / innerHeight
+        const mobile = matchMedia('(pointer: coarse) and (hover: none)').matches
+        const shape = !mobile ? 'portrait' : aspect < 0.68 ? 'phone' : aspect > 0.8 ? 'wide' : 'portrait'
+        return './' + (useKit ? 'radiance-' : '') + shape + '.webp'
+      }
+      function preload(href, as, attrs) {
+        const link = document.createElement('link')
+        Object.assign(link, { rel: 'preload', href, as }, attrs)
+        document.head.appendChild(link)
+      }
+      preload(posterSource(), 'image', { fetchPriority: 'high' })
+      if (useKit) preload('./radiance.js', 'script')
+      else preload('./oidn/rt_hdr_calb_cnrm.tza', 'fetch', { crossOrigin: 'anonymous' })
+      const pct = Number(params.get('viewport'))
+      if (pct >= 25 && pct <= 100) root.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
+    </script>
     <link rel="preload" href="./linea.mesh" as="fetch" crossorigin />
     <link rel="preload" href="./pbr/studio.webp" as="fetch" crossorigin />
-    <script>
-      if (!new URLSearchParams(location.search).has('radiance')) {
-        const preload = document.createElement('link')
-        Object.assign(preload, {
-          rel: 'preload',
-          href: './oidn/rt_hdr_calb_cnrm.tza',
-          as: 'fetch',
-          crossOrigin: 'anonymous',
-        })
-        document.head.appendChild(preload)
-      }
-    </script>
     <link rel="preload" as="image" href="./pbr/front-normal.webp" crossorigin />
     <link rel="preload" as="image" href="./pbr/front-orm.webp" crossorigin />
     <link rel="preload" as="image" href="./pbr/splash-normal.webp" crossorigin />
@@ -52,8 +67,7 @@
         }
       }
       canvas,
-      #opening,
-      #opening img {
+      #opening {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -68,29 +82,40 @@
         cursor: grabbing;
       }
       #opening {
+        z-index: 1;
         pointer-events: none;
-        transition: opacity 195ms ease-out;
+        transition: opacity 250ms ease;
       }
-      #opening::after {
+      /* The progress bar spans the screen even for a reduced 4:5 viewport. */
+      #loading {
+        position: fixed;
+        inset: auto 0 0;
+        height: 1px;
+        z-index: 2;
+        pointer-events: none;
+        transition: opacity 150ms ease;
+      }
+      #loading::before {
         content: '';
-        position: absolute;
-        bottom: 5.5%;
-        left: calc(50% - 48px);
-        width: 96px;
-        height: 2px;
-        border-radius: 2px;
-        background: linear-gradient(90deg, #fff4 30%, #fff 50%, #fff4 70%) 100% 0/300%;
-        animation: progress 1.4s ease-in-out infinite;
+        display: block;
+        height: 100%;
+        background: white;
+        transform-origin: left;
+        transform: scaleX(0.04);
+        transition: transform 7s cubic-bezier(0.1, 0.6, 0.2, 1);
       }
-      @keyframes progress {
-        to {
-          background-position: 0 0;
-        }
+      #loading.running::before {
+        transform: scaleX(0.88);
       }
-      [data-ready] #opening {
+      #loading.complete::before {
+        transform: scaleX(1);
+        transition-duration: 100ms;
+      }
+      [data-ready] #opening,
+      [data-ready] #loading {
         opacity: 0;
       }
-      [data-failed] #opening::after {
+      [data-failed] #loading {
         display: none;
       }
       body:not([data-ready]) #ui {
@@ -112,20 +137,14 @@
         display: none;
       }
       @media (prefers-reduced-motion: reduce) {
-        #opening {
-          transition-duration: 0s;
-        }
-        #opening::after {
-          animation: none;
+        #opening,
+        #loading,
+        #loading::before,
+        #loading.complete::before {
+          transition: none;
         }
       }
     </style>
-    <script>
-      // Present the poster at the requested desktop size before Three loads.
-      const pct = Number(new URLSearchParams(location.search).get('viewport'))
-      if (pct >= 25 && pct <= 100)
-        document.documentElement.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
-    </script>
     <link rel="stylesheet" href="./src/interface.css" />
   </head>
   <body>
@@ -133,23 +152,25 @@
       <canvas
         aria-label="Interactive La Marzocco Linea Classic EE. Drag to turn, pinch or scroll to zoom."
       ></canvas>
-      <picture id="opening">
-        <source
-          media="(pointer: coarse) and (hover: none) and (aspect-ratio < 17/25)"
-          srcset="./phone.webp"
-        />
-        <source
-          media="(pointer: coarse) and (hover: none) and (orientation: landscape)"
-          srcset="./wide.webp"
-        />
-        <img
-          src="./portrait.webp"
-          alt="Espresso flowing from a polished chrome portafilter into two cups."
-          decoding="sync"
-          fetchpriority="high"
-        />
-      </picture>
+      <img
+        id="opening"
+        alt="Espresso flowing from a polished chrome portafilter into two cups."
+        decoding="sync"
+        fetchpriority="high"
+      />
     </main>
+    <div id="loading" role="progressbar" aria-label="Loading espresso scene"></div>
+    <script>
+      const poster = document.getElementById('opening')
+      const syncPoster = () => {
+        const next = posterSource()
+        if (poster.getAttribute('src') !== next) poster.src = next
+      }
+      syncPoster()
+      addEventListener('resize', syncPoster)
+      addEventListener('espresso-ready', () => removeEventListener('resize', syncPoster), { once: true })
+      setTimeout(() => document.getElementById('loading')?.classList.add('running'), 30)
+    </script>
     <div id="rendererName" role="status"></div>
     <div id="ui">
       <section id="panel" class="glass" aria-label="Render settings" hidden>

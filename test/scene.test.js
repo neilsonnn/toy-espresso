@@ -34,7 +34,14 @@ test('packed mesh contains valid indices, original surfaces and instanced tiles'
 })
 
 test('the opening requires one small poster and a compressed machine', () => {
-  for (const name of ['wide', 'portrait', 'phone']) {
+  for (const name of [
+    'wide',
+    'portrait',
+    'phone',
+    'radiance-wide',
+    'radiance-portrait',
+    'radiance-phone',
+  ]) {
     const bytes = readFileSync('public/' + name + '.webp')
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     assert.ok(bytes.length < 60000)

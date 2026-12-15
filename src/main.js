@@ -9,7 +9,7 @@ const params = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer: coarse) and (hover: none)')
 const defaults = {
   viewport: 100,
-  radiance: false,
+  radiance: document.documentElement.dataset.defaultRenderer === 'radiance',
   compare: false,
   radianceSpp: 1,
   refine: true,
@@ -32,7 +32,11 @@ const defaults = {
   softness: 28,
   speed: 1,
 }
-const options = { ...defaults, viewport: initialScale(params), radiance: params.has('radiance') }
+const options = {
+  ...defaults,
+  viewport: initialScale(params),
+  radiance: document.documentElement.dataset.openingRenderer === 'radiance',
+}
 const stage = $('stage')
 function layout() {
   const frame = frameSize(innerWidth, innerHeight, options.viewport, mobile.matches)
@@ -49,8 +53,8 @@ function saveView() {
   const url = new URL(location.href)
   if (options.viewport === 100) url.searchParams.delete('viewport')
   else url.searchParams.set('viewport', options.viewport)
-  if (options.radiance) url.searchParams.set('radiance', '1')
-  else url.searchParams.delete('radiance')
+  if (options.radiance === defaults.radiance) url.searchParams.delete('radiance')
+  else url.searchParams.set('radiance', options.radiance ? '1' : '0')
   history.replaceState(history.state, '', url)
 }
 layout()
@@ -99,6 +103,8 @@ async function main() {
     cancelAnimationFrame(resizing)
     resizing = requestAnimationFrame(resize)
   })
+  // A public build has no kit to load, even when a shared URL requests it.
+  $('radiance').disabled = !defaults.radiance
   function updateControls() {
     for (const [name, value] of Object.entries(options)) {
       const input = $(name)
@@ -172,7 +178,7 @@ async function main() {
     kit?.hide()
     notice('')
     $('kitNotice').textContent = ''
-    Object.assign(options, defaults)
+    Object.assign(options, defaults, { radiance: options.radiance })
     saveView()
     resize()
     view(document.querySelector('[data-view=detail]'))
@@ -215,14 +221,20 @@ async function main() {
     readyFrames = 0
   function reveal() {
     if (failed) return
-    document.body.dataset.ready = 'true'
+    $('loading').classList.add('complete')
     performance.mark('espresso-live')
     setTimeout(() => {
-      $('opening')?.remove()
-      performance.mark('espresso-fade-complete')
-      live = true
-      wake()
-    }, 210)
+      if (failed) return
+      dispatchEvent(new Event('espresso-ready'))
+      document.body.dataset.ready = 'true'
+      setTimeout(() => {
+        $('opening')?.remove()
+        $('loading')?.remove()
+        performance.mark('espresso-fade-complete')
+        live = true
+        wake()
+      }, 250)
+    }, 100)
   }
   const fpsStart = performance.now()
   fpsAt = fpsStart
@@ -255,7 +267,7 @@ async function main() {
           requestAnimationFrame(loop)
           return
         }
-        if ($('kitNotice').textContent) notice('Radiance · ' + stats.status)
+        if (live && $('kitNotice').textContent) notice('Radiance · ' + stats.status)
         $('kitNotice').textContent = ''
         alternate = true
       } catch (error) {

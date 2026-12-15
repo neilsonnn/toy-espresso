@@ -41,5 +41,22 @@ export function localKit() {
       res.end(req.method === 'GET' ? withWood(readFileSync(file, 'utf8')) : undefined)
     })
   }
-  return { name: 'local-radiance', configureServer: attach, configurePreviewServer: attach }
+  return {
+    name: 'local-radiance',
+    configureServer: attach,
+    configurePreviewServer: attach,
+    // Advertise availability in the HTML so startup can choose a matching
+    // poster synchronously. The kit itself stays outside the build.
+    transformIndexHtml() {
+      return existsSync(file)
+        ? [
+            {
+              tag: 'meta',
+              attrs: { name: 'espresso-local-kit', content: 'available' },
+              injectTo: 'head-prepend',
+            },
+          ]
+        : []
+    },
+  }
 }

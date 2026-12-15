@@ -1,6 +1,6 @@
 # Toy Espresso
 
-[![Linea Classic EE, first frame](public/portrait.webp)](public/portrait.webp)
+[![Linea Classic EE, first frame](public/radiance-portrait.webp)](public/radiance-portrait.webp)
 
 An interactive WebGPU path trace of the La Marzocco Linea Classic EE from the Crema Blender scene. The camera starts on the reference composition and accumulates 64 samples. Play follows the four-second Blender move with the flash attached to the camera. Drag to orbit, scroll or pinch to zoom, and double-click to reframe.
 
@@ -29,7 +29,7 @@ To serve the production build, run `npm run build` and `npm run preview`. A stat
 
 Press **R** or use **Render settings → Radiance renderer**. The switch preserves the camera, playback position and denoiser settings. Radiance uses its own learned reconstruction. Enable **Refine when still** for progressive integration when denoising the full frame. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
 
-Add `?radiance=1` to start directly in Radiance or `?radiance=1&viewport=50&play` to try the orbit in a smaller desktop frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
+On localhost, the viewer starts in Radiance when the kit is installed. Other builds use Three.js and OIDN by default. Add `?radiance=0` to start in Three.js, or `?viewport=50&play` for a smaller moving frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
 
 The optional script and learned weights stay outside the repository and production build. The local Vite dev and preview servers read `../.espresso-radiance/radiance-kit/radiance.js` or the file named by `RADIANCE_KIT`. With the server running, use `node tools/check-radiance.mjs` to exercise both directions of the switch in Chrome.
 
@@ -45,7 +45,7 @@ The rig has 116 area lights, including 30 restricted to particular objects. The 
 
 [pmndrs/denoiser](https://github.com/pmndrs/denoiser) filters accumulated HDR colour with albedo and normal guides on the same GPU. The Open Image Denoise weights under `public/oidn` come from [pmndrs/denoiser-weights](https://github.com/pmndrs/denoiser-weights/tree/models-v3) and include the Apache 2.0 license.
 
-A responsive WebP of the opening frame appears while the geometry, textures and balanced model load. It fades after the first traced and filtered frames. The browser records `espresso-live` and `espresso-fade-complete` performance marks.
+The viewer preloads one matching WebP for the starting renderer and screen shape. A white 1px line fills along the bottom of the screen and completes when the renderer submits its first frames. The poster fades into the live scene over 250 ms. The browser records `espresso-live` and `espresso-fade-complete` performance marks.
 
 ## Verification
 
@@ -73,7 +73,8 @@ python3 tools/maps.py
 blender -b "$BLEND" --python-exit-code 1 -P tools/master.py
 python3 tools/profile.py
 # With npm run dev running
-node tools/capture.mjs
+node tools/capture.mjs           # local Radiance kit
+node tools/capture.mjs --three   # Three.js and OIDN
 ```
 
 Temporary geometry and calibration passes are written to `work/`. The scripts leave the source Blender file unchanged.

@@ -47,7 +47,7 @@ async function check(mobile) {
     console.log(mobile ? 'Mobile' : 'Desktop', dims, await page.textContent('#pixels'))
     assert.deepEqual(problems, [])
   }
-  await page.goto(mobile ? url + '?viewport=50' : url)
+  await page.goto(url + '?radiance=0' + (mobile ? '&viewport=50' : ''))
   await page.waitForSelector('body[data-ready]', { state: 'attached' })
   await page.waitForSelector('#opening', { state: 'detached' })
   await settled(mobile ? 390 : 720, mobile ? 844 : 900)
@@ -59,7 +59,7 @@ async function check(mobile) {
     performance.getEntriesByType('resource').map((a) => a.name.split('/').pop()),
   )
   assert.deepEqual(
-    resources.filter((r) => /^(phone|portrait|wide)\.webp$/.test(r)),
+    resources.filter((r) => /^(radiance-)?(phone|portrait|wide)\.webp$/.test(r)),
     [mobile ? 'phone.webp' : 'portrait.webp'],
   )
   assert.ok(
@@ -69,6 +69,9 @@ async function check(mobile) {
   )
   await snapshot(mobile ? 'phone-ui' : 'desktop-ui')
   await page.click('#settings')
+  const kitAvailable = (await page.getAttribute('html', 'data-default-renderer')) === 'radiance'
+  assert.equal(await page.locator('#rendererSwitch').isVisible(), kitAvailable)
+  assert.equal(await page.locator('#radiance').isEnabled(), kitAvailable)
   assert.equal(await page.locator('#viewportControl').isVisible(), !mobile)
   assert.equal(await page.locator('#limitControl').isVisible(), mobile)
   if (mobile) {
