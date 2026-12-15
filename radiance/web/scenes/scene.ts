@@ -29,6 +29,7 @@ export type Scene = {
   exposure: number;
   controls: Controls;
   fixed: Mesh;
+  hierarchy?: { nodes: Float32Array<ArrayBuffer>; triangles: Float32Array<ArrayBuffer> };
   dynamicCapacity?: number;
   dynamic: (mesh: Mesh, state: Controls, previous: Controls) => void | GeometryBake;
   lightPosition?: (s: Controls) => V3;

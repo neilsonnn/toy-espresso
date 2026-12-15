@@ -1,11 +1,11 @@
 import { chromium } from 'playwright-core'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, copyFileSync } from 'node:fs'
 mkdirSync('work', { recursive: true })
-const radiance = !process.argv.includes('--three')
-const engine = radiance ? 'radiance' : 'three'
+const engine = 'radiance'
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath:
+    process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   args: ['--enable-unsafe-webgpu', '--disable-background-networking', '--no-first-run'],
 })
 try {
@@ -14,16 +14,14 @@ try {
     ['portrait', 1080, 1350, 792],
     ['phone', 504, 1152, 434],
   ]) {
-    const name = (radiance ? 'radiance-' : '') + key
+    const name = 'radiance-' + key
     const page = await browser.newPage({
       viewport: { width, height },
       isMobile: key !== 'portrait',
       hasTouch: key !== 'portrait',
     })
     page.on('pageerror', (e) => console.error(e.stack))
-    await page.goto(
-      (process.env.URL || 'http://127.0.0.1:5173/') + '?still&radiance=' + Number(radiance),
-    )
+    await page.goto((process.env.URL || 'http://127.0.0.1:5173/') + '?still')
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 40000 })
     await page.addStyleTag({ content: '#ui{display:none!important}' })
     const active = await page.getAttribute('#panel', 'data-renderer')
@@ -34,9 +32,7 @@ try {
       { timeout: 40000 },
     )
     await page.waitForSelector('#opening', { state: 'detached' })
-    const bounds = await page
-      .locator(radiance ? '.radiance-frame' : '#stage > canvas:first-child')
-      .boundingBox()
+    const bounds = await page.locator('#stage > canvas:first-child').boundingBox()
     if (bounds.width !== width || bounds.height !== height)
       throw Error('Unexpected viewport ' + JSON.stringify(bounds))
     await page.screenshot({ path: 'work/' + name + '.png' })
@@ -53,6 +49,7 @@ try {
       '-o',
       'public/' + name + '.webp',
     ])
+    if (key === 'wide') copyFileSync('public/radiance-wide.webp', 'public/wide.webp')
     console.log('Captured', name, width, height)
     await page.close()
   }

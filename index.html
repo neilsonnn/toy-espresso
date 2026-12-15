@@ -7,16 +7,19 @@
     <title>Espresso — Linea Classic EE</title>
     <link rel="icon" href="data:," />
     <script>
-      // Make the renderer and poster choice together, before fetching the scene.
       const root = document.documentElement
       const params = new URLSearchParams(location.search)
-      const useKit = params.get('radiance') !== '0'
-      root.dataset.openingRenderer = useKit ? 'radiance' : 'three'
       const posterSource = () => {
         const aspect = innerWidth / innerHeight
         const mobile = matchMedia('(pointer: coarse) and (hover: none)').matches
-        const shape = !mobile ? 'portrait' : aspect < 0.68 ? 'phone' : aspect > 0.8 ? 'wide' : 'portrait'
-        return './' + (useKit ? 'radiance-' : '') + shape + '.webp'
+        const shape = !mobile
+          ? 'portrait'
+          : aspect < 0.68
+            ? 'phone'
+            : aspect > 0.8
+              ? 'wide'
+              : 'portrait'
+        return './radiance-' + shape + '.webp'
       }
       function preload(href, as, attrs) {
         const link = document.createElement('link')
@@ -24,22 +27,21 @@
         document.head.appendChild(link)
       }
       preload(posterSource(), 'image', { fetchPriority: 'high' })
-      if (useKit) preload('./radiance.js', 'script')
-      else
-        preload(
-          'https://cdn.jsdelivr.net/gh/pmndrs/denoiser-weights@models-v3/tzas/rt_hdr_calb_cnrm.tza',
-          'fetch',
-          { crossOrigin: 'anonymous' },
-        )
+      window.radianceReady = new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = './radiance.js'
+        script.onload = () => resolve(window.Radiance)
+        script.onerror = () => reject(Error('Radiance could not load. Reload to retry.'))
+        document.head.appendChild(script)
+      })
       const pct = Number(params.get('viewport'))
-      if (pct >= 25 && pct <= 100) root.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
+      if (pct >= 25 && pct <= 100)
+        root.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
     </script>
     <link rel="preload" href="./linea.mesh" as="fetch" crossorigin />
     <link rel="preload" href="./pbr/studio.webp" as="fetch" crossorigin />
-    <link rel="preload" as="image" href="./pbr/front-normal.webp" crossorigin />
-    <link rel="preload" as="image" href="./pbr/front-orm.webp" crossorigin />
-    <link rel="preload" as="image" href="./pbr/splash-normal.webp" crossorigin />
-    <link rel="preload" as="image" href="./pbr/splash-orm.webp" crossorigin />
+    <link rel="preload" href="./pbr/oak.webp" as="fetch" crossorigin />
+    <link rel="preload" href="./pbr/walnut.webp" as="fetch" crossorigin />
     <style>
       * {
         box-sizing: border-box;
@@ -169,7 +171,9 @@
       }
       syncPoster()
       addEventListener('resize', syncPoster)
-      addEventListener('espresso-ready', () => removeEventListener('resize', syncPoster), { once: true })
+      addEventListener('espresso-ready', () => removeEventListener('resize', syncPoster), {
+        once: true,
+      })
       setTimeout(() => document.getElementById('loading')?.classList.add('running'), 30)
     </script>
     <div id="ui">

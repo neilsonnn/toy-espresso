@@ -10,14 +10,12 @@ import { defaults, type Scene } from './web/scenes/scene'
 // The espresso scene supplies its own geometry and draw loop. It uses the
 // standard Radiance pipeline, without the physics demo or its dependencies.
 export { Mesh, matte, defaults }
-type Options = { scene: Scene; width: number; height: number; device?: GPUDevice }
+type Options = { scene: Scene | Promise<Scene>; width: number; height: number; device?: GPUDevice }
 
 export async function create(canvas: HTMLCanvasElement, options: Options) {
-  const { width, height, scene } = options
+  const { width, height } = options
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1)
     throw Error('Invalid dimensions')
-  if (scene.environment && !scene.sky)
-    throw Error('Provide scene.sky when environment lighting is enabled')
   if (!navigator.gpu) throw Error('WebGPU unavailable. Use a recent Chrome on localhost or HTTPS.')
   const context = canvas.getContext('webgpu')
   if (!context) throw Error('A fresh WebGPU canvas is required')
@@ -33,12 +31,13 @@ export async function create(canvas: HTMLCanvasElement, options: Options) {
     weights: new Float32Array(weights.buffer),
   })
   try {
-    const [tracer, filters, model] = await Promise.all([
+    const [tracer, filters, model, scene] = await Promise.all([
       pipelines(device, format, spacing, 0.4, true, 0, 4, 0, false, 2, 32, false, 262144),
       network.then((net) =>
         filterPipelines(device, net, 16, false, 'reconnect/variance', 8, 0.4, 0, undefined, false),
       ),
       network,
+      options.scene,
     ])
     const loop = frameLoop(device, context, tracer, scene, { size: [width, height], stride: 2 }, filters)
     const state = loop.state
