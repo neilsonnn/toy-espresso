@@ -1,238 +1,246 @@
 import * as T from 'three/webgpu'
-import {
-  attribute,
-  cameraPosition,
-  mrt,
-  normalWorld,
-  output,
-  pass,
-  positionWorld,
-  sampler,
-  screenCoordinate,
-  screenUV,
-  texture,
-  uniform,
-  vec4,
-  velocity,
-  wgslFn,
-  mix,
-} from 'three/tsl'
-import { ao } from 'three/addons/tsl/display/GTAONode.js'
-import { ffxShadows } from 'denoiser/three'
-import { upscale } from '@pmndrs/upscaler/three'
-import finishCode from './finish.wgsl?raw'
-import flashCode from './flash.wgsl?raw'
-import { loadModel, extraction } from './model.js'
+import { mrt, output, pass, screenUV, texture, uniform, velocity, mix } from 'three/tsl'
+import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu'
+import { upscale, upscaleSpatial } from '@pmndrs/upscaler/three'
+import { loadModel, extraction, environment, maps } from './model.js'
+import { createFilter } from './oidn.js'
 
-const surface = attribute('surface', 'vec4')
-const finish = attribute('finish', 'vec2')
-const print = wgslFn(`
-  fn printFilm(color:vec3f, xy:vec2f, controls:vec2f) -> vec4f {
-    let c=max(color*controls.x,vec3f(0.));
-    let grain=fract(52.982*fract(dot(xy,vec2f(.06711056,.00583715))))-.5;
-    let developed = c*(1.+c*.28)/(1.+c);
-    let pedestal=vec3f(.0038,.0025,.0054);
-    return vec4f(pedestal+developed+grain*controls.y*(.008+sqrt(developed)*.041),1.);
-  }`)
+import { cycles, displayLUT, print, fixtures } from './stock.js'
 
 export async function makeRenderer(canvas, options) {
-  if (!navigator.gpu)
-    throw Error('WebGPU is unavailable. Open this page in a WebGPU browser over HTTPS or localhost.')
-  const renderer = new T.WebGPURenderer({ canvas, alpha: false, powerPreference: 'high-performance' })
+  if (!navigator.gpu) throw Error('WebGPU is unavailable. Use a WebGPU browser on localhost or HTTPS.')
+  const renderer = new T.WebGPURenderer({ canvas, powerPreference: 'high-performance' })
   const camera = new T.PerspectiveCamera(20, 1, 30, 6000)
-  camera.up.set(0, 0, 1)
+  const lens = new T.PerspectiveCamera(20, 1, 0.03, 6)
   const scene = new T.Scene()
-  const textures = new T.TextureLoader()
-  const [model, shop, steel] = await Promise.all([
-    loadModel(),
-    textures.loadAsync('./shop.webp'),
-    textures.loadAsync('./steel.webp'),
+  const [root, env, lut] = await Promise.all([
+    loadModel(maps()),
+    environment(),
+    displayLUT(),
     renderer.init(),
   ])
-  if (!renderer.backend.isWebGPUBackend)
-    throw Error('WebGPU adapter unavailable. Enable GPU acceleration and reload.')
-  for (const tex of [shop, steel]) {
-    tex.flipY = false
-    tex.wrapS = T.RepeatWrapping
-    tex.wrapT = tex === steel ? T.RepeatWrapping : T.ClampToEdgeWrapping
-    tex.anisotropy = 4
+  if (!renderer.backend.isWebGPUBackend) throw Error('A WebGPU adapter is required.')
+  const device = renderer.backend.device
+  const pour = extraction()
+  root.add(pour.root)
+  root.scale.setScalar(0.001)
+  root.rotation.x = -Math.PI / 2
+  scene.add(root)
+  scene.environment = scene.background = env
+  scene.environmentRotation.y = scene.backgroundRotation.y = 0
+  const originals = new Map()
+  root.traverse((o) => {
+    if (o.material) originals.set(o, o.material)
+  })
+  const clay = new T.MeshPhysicalMaterial({
+    color: new T.Color(0.69, 0.68, 0.66),
+    roughness: 0.66,
+    side: T.DoubleSide,
+  })
+  const updateLights = fixtures(scene, lens, root, options)
+  function aim() {
+    lens.aspect = camera.aspect
+    lens.fov = camera.fov
+    lens.quaternion.copy(root.quaternion).multiply(camera.quaternion)
+    lens.position.copy(camera.position).multiplyScalar(0.001).applyQuaternion(root.quaternion)
+    lens.updateProjectionMatrix()
+    lens.updateMatrixWorld()
+    updateLights()
   }
-  const flash = new T.PerspectiveCamera(61, 1, 240, 3800)
-  flash.up.set(0, 0, 1)
-  flash.coordinateSystem = camera.coordinateSystem = T.WebGPUCoordinateSystem
-  flash.updateProjectionMatrix()
-  const depthTexture = new T.DepthTexture(2048, 2048, T.FloatType)
-  const map = new T.RenderTarget(2048, 2048, { depthTexture })
-  const caster = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false })
-  const reflected = new T.PerspectiveCamera()
-  const back = new T.RenderTarget(640, 480, {
-    type: T.HalfFloatType,
-    generateMipmaps: true,
-    minFilter: T.LinearMipmapLinearFilter,
-  })
-  const virtual = new T.MeshBasicNodeMaterial({ side: T.DoubleSide })
-  virtual.maskNode = positionWorld.y.lessThan(91.92)
-  virtual.colorNode = surface.rgb.mul(
-    normalWorld.dot(cameraPosition.sub(positionWorld).normalize()).abs().mul(0.42).add(0.11),
-  )
-  const material = new T.MeshBasicNodeMaterial({ side: T.DoubleSide })
-  const phase = uniform(0),
-    flashPos = uniform(flash.position),
-    projection = uniform(new T.Matrix4())
-  const settings = uniform(new T.Vector4()),
-    grain = uniform(new T.Vector2()),
-    stochastic = uniform(new T.Vector2())
-  const visibility = wgslFn(flashCode)(
-    positionWorld,
-    normalWorld,
-    flashPos,
-    projection,
-    texture(depthTexture),
-    screenCoordinate.xy,
-    stochastic,
-  )
-  material.colorNode = wgslFn(finishCode)(
-    positionWorld,
-    normalWorld,
-    cameraPosition,
-    flashPos,
-    surface,
-    finish,
-    texture(shop),
-    sampler(shop),
-    texture(steel),
-    sampler(steel),
-    texture(back.texture),
-    sampler(back.texture),
-    screenUV,
-    settings,
-    phase,
-  )
-  const pour = extraction(material)
-  scene.add(...model(material), pour.root)
-  const raster = pass(scene, camera)
-  raster.setMRT(mrt({ output, normal: normalWorld, velocity, visibility }))
-  const [color, depth, normal, motion, raw] = [
-    'output',
-    'depth',
-    'normal',
-    'velocity',
-    'visibility',
-  ].map((n) => raster.getTextureNode(n))
-  const shade = ao(depth, null, camera)
-  shade.radius.value = 26
-  shade.thickness.value = 12
-  shade.samples.value = 8
-  const ambient = uniform(1)
-  let dispatches = 0
-  const filtered = ffxShadows(raw, {
-    camera,
-    depth,
-    normal,
-    velocity: motion,
-    node: { onDispatch: () => dispatches++ },
-  })
-  const occlusion = mix(1, shade.r, ambient)
-  const post = new T.RenderPipeline(renderer)
-  let scaleNode = null,
-    mode = ''
-  function configure() {
-    const ratio = options.upscale === 'native' ? 1 : options.ratio
-    raster.setResolutionScale(1 / ratio)
-    shade.resolutionScale = 1 / ratio
-    const key = options.upscale + options.denoise
-    if (mode !== key) {
-      const visible = options.denoise ? filtered.r : raw.r
-      const shaded = vec4(color.rgb.mul(visible.mul(0.79).add(0.21)).mul(occlusion), 1)
-      scaleNode?.dispose()
-      mode = key
-      scaleNode =
-        options.upscale === 'native'
-          ? null
-          : upscale(shaded, depth, motion, camera, { path: options.upscale, ratio })
-      post.outputNode = print((scaleNode || shaded).rgb, screenCoordinate.xy, grain)
-      post.needsUpdate = true
+  function lighting() {
+    scene.environmentIntensity = scene.backgroundIntensity = 0.67 * options.ambient
+  }
+  function materials() {
+    for (const [mesh, mat] of originals) {
+      if (mat.normalMap) mat.normalScale.setScalar(mat.userData.scale * options.wear)
+      mesh.material = options.clay ? clay : mat
     }
+  }
+  const pt = new WebGPUPathTracer(renderer)
+  pt.renderToCanvas = false
+  pt.useMegakernel(true)
+  pt.adaptiveFrameBudget = false
+  pt.dynamicLowRes = false
+  pt.renderDelay = 0
+  pt.fadeDuration = 1
+  pt.minSamples = 0
+  pt.maxTransparentBounces = cycles.transparent_max_bounces
+  pt.filterGlossyFactor = cycles.blur_glossy
+  pt.clampDirect = cycles.sample_clamp_direct
+  pt.clampIndirect = cycles.sample_clamp_indirect
+  pt.stableNoise = true
+  const color = new T.RenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
+  const filter = createFilter(renderer)
+  const post = new T.RenderPipeline(renderer)
+  const film = uniform(new T.Vector2())
+  const weight = uniform(0)
+  const tex = texture(color.texture, screenUV)
+  const clean = texture(filter.output, screenUV)
+  const beauty = mix(tex, clean, weight)
+  // Only temporal upscaling needs raster depth and velocity. The colour input
+  // in every mode is the HDR radiance from the path tracer.
+  const guideScene = new T.Scene()
+  const guideMaterial = new T.MeshBasicNodeMaterial({ side: T.DoubleSide })
+
+  for (const [mesh] of originals) {
+    const proxy = mesh.clone(false)
+    proxy.material = guideMaterial
+    proxy.matrixAutoUpdate = false
+    proxy.matrixWorldAutoUpdate = false
+    proxy.matrixWorld = mesh.matrixWorld
+    guideScene.add(proxy)
+  }
+  const motionPass = pass(guideScene, lens)
+  motionPass.setMRT(mrt({ output, velocity }))
+  const depth = motionPass.getTextureNode('depth'),
+    motion = motionPass.getTextureNode('velocity')
+  let scaleNode,
+    mode,
+    dirty = true,
+    resize = true,
+    configured = false
+  let samples = 0,
+    denoised = 0,
+    renders = 0,
+    filterCount = 0,
+    width = 1,
+    height = 1
+  let wasFiltered = true,
+    fullPage = false
+  let prevTime = -1,
+    prevFov = 0
+  const previous = new T.Matrix4()
+  let lightKey = '',
+    matKey = ''
+  function reset() {
+    dirty = true
+  }
+  function configure() {
+    resize = true
     reset()
   }
-  function reset() {
-    scaleNode?.upscaler?.resetHistory()
-    filtered.resetHistory()
-  }
-  function size(width, height) {
-    const density = Math.min(
-      window.devicePixelRatio,
-      2,
-      Math.sqrt((options.megapixels * 1e6) / (width * height)),
-    )
-    const w = Math.round(width * density),
-      h = Math.round(height * density)
-    renderer.setSize(w, h, false)
-    back.setSize(Math.round(w * 0.55), Math.round(h * 0.55))
-    camera.aspect = width / height
+  function size(w, h, mobile = false) {
+    fullPage = mobile
+    width = w
+    height = h
+    camera.aspect = w / h
     camera.updateProjectionMatrix()
     configure()
   }
-  const plane = new T.Matrix4().makeScale(1, -1, 1).setPosition(0, 184, 0)
-  const flip = new T.Matrix4().makeScale(-1, 1, 1)
-  const reflection = new T.Matrix4()
-  const aim = new T.Vector3(),
-    offset = new T.Vector3(-101, 5, 200)
-  const ref = new T.Quaternion(0.6289499, 0.1346638, 0.1723097, 0.7460542)
-  offset.applyQuaternion(ref.invert())
-  let frame = 0
-  function draw(t) {
-    phase.value = t
-    settings.value.set(options.flash, options.wear, options.ambient, Number(options.clay))
-    grain.value.set(2 ** options.exposure, options.grain)
-    stochastic.value.set(frame++ % 1024, options.softness)
-    ambient.value = options.ao
+  function resolution() {
+    const d = fullPage
+      ? Math.min(devicePixelRatio, 2, Math.sqrt((options.megapixels * 1e6) / (width * height)))
+      : 1
+    const w = Math.max(6, Math.round(width * d)),
+      h = Math.max(6, Math.round(height * d))
+    const ratio = options.upscale === 'native' ? 1 : options.ratio
+    renderer.setSize(w, h, false)
+    pt.renderScale = 1 / ratio
+    pt.frameBudget =
+      Math.max(1, Math.floor(w * pt.renderScale)) *
+      Math.max(1, Math.floor(h * pt.renderScale)) *
+      options.spp
+    motionPass.setResolutionScale(1 / ratio)
+    const key = options.upscale + ratio
+    if (key !== mode) {
+      scaleNode?.dispose()
+      const config = { ratio, jitter: false }
+      if (options.upscale === 'temporal') scaleNode = upscale(beauty, depth, motion, lens, config)
+      else if (options.upscale === 'spatial') scaleNode = upscaleSpatial(beauty, config)
+      else scaleNode = null
+      post.outputNode = print((scaleNode || beauty).rgb, film, lut)
+      post.needsUpdate = true
+      mode = key
+    }
+    resize = false
+  }
+  async function draw(t) {
+    if (resize) resolution()
+    aim()
+    const moved = !lens.matrixWorld.equals(previous) || lens.fov !== prevFov || t !== prevTime
+    const light = [options.ambient, options.softness, options.flash].join()
+    const material = [options.clay, options.wear].join()
+    if (!configured) {
+      pour.update(t)
+      materials()
+      lighting()
+      scene.updateMatrixWorld(true)
+      pt.maxBounces = options.bounces
+      await pt.setScene(scene, lens)
+      // Version 0.0.30 only exposes automatic denoising at final convergence.
+      // Enable its guide accumulation directly to also run OIDN while orbiting.
+      pt._pathTracer.setAccumulateAux(true)
+      configured = true
+    } else {
+      if (lightKey !== light) {
+        lighting()
+        pt.updateEnvironment()
+      }
+      if (matKey !== material) {
+        materials()
+        pt.updateMaterials()
+      }
+      if (moved) {
+        pour.update(t)
+        pt.updateTransforms()
+        pt.updateCamera()
+      }
+      if (moved || lightKey !== light) pt.updateLights()
+    }
+    if (moved || dirty || lightKey !== light || matKey !== material) {
+      samples = denoised = 0
+      pt.maxBounces = options.bounces
+      pt.reset()
+      if (dirty || matKey !== material || lightKey !== light) scaleNode?.upscaler?.resetHistory()
+      previous.copy(lens.matrixWorld)
+      prevFov = lens.fov
+      prevTime = t
+      lightKey = light
+      matKey = material
+      dirty = false
+    }
+    if (samples < options.samples) {
+      pt.renderSample()
+      if (pt.compiling || !pt._renderedLastCall) return false
+      pt.renderTo(color, { output: 'accumulated' })
+      samples += options.spp
+      renders++
+    }
+    if (
+      options.denoise &&
+      (samples <= options.spp * 2 || samples >= options.samples || samples >= denoised * 1.6) &&
+      samples !== denoised
+    ) {
+      await filter.run(color.texture, pt._pathTracer.auxTarget, options.network)
+      denoised = samples
+      filterCount++
+    }
+    if (wasFiltered !== options.denoise) scaleNode?.upscaler?.resetHistory()
+    wasFiltered = options.denoise
+    weight.value = options.denoise && denoised ? options.strength : 0
+    film.value.set(2 ** options.exposure, options.grain)
     if (scaleNode?.upscaler) scaleNode.upscaler.settings.sharpness = options.sharpness
-    pour.update(t)
-    camera.updateMatrixWorld()
-    // Speedlight stays in the same position relative to the lens.
-    flash.position.copy(offset).applyQuaternion(camera.quaternion).add(camera.position)
-    flash.lookAt(aim.set(70, 30, -50))
-    flash.updateMatrixWorld()
-    projection.value.multiplyMatrices(flash.projectionMatrix, flash.matrixWorldInverse)
-    scene.overrideMaterial = caster
-    renderer.setRenderTarget(map)
-    renderer.render(scene, flash)
-    // Y=92 mm is the polished back wall. Mirror the camera, restore its handedness
-    // and discard everything behind the sheet in the reflection pass.
-    reflected.copy(camera)
-    reflection
-      .copy(plane)
-      .multiply(camera.matrixWorld)
-      .multiply(flip)
-      .decompose(reflected.position, reflected.quaternion, reflected.scale)
-    scene.overrideMaterial = virtual
-    renderer.setRenderTarget(back)
-    renderer.setClearColor(0x000000, 0)
-    renderer.render(scene, reflected)
-    scene.overrideMaterial = null
-    renderer.setRenderTarget(null)
-    renderer.setClearColor(0x100d12, 1)
     post.render()
+    // Keep a single frame in flight to bound interactive latency on slow GPUs.
+    await device.queue.onSubmittedWorkDone()
+    return true
   }
   return {
     camera,
     draw,
-    reset,
     size,
+    reset,
     configure,
-    device: renderer.backend.device,
-    ready: () => !scaleNode || scaleNode.upscaler?.isReady,
+    device,
+    ready: () => renders > 0 && (!scaleNode || scaleNode.upscaler?.isReady),
     active: () => ({
-      dispatches,
-      denoiser: !!(options.denoise && filtered.denoiser),
+      samples,
+      denoised,
+      renders,
+      dispatches: filterCount,
+      denoiser: !!(options.denoise && denoised),
       upscaler: scaleNode?.upscaler?.isReady ?? false,
     }),
-    dimensions: () => [
-      raster.renderTarget.width,
-      raster.renderTarget.height,
-      canvas.width,
-      canvas.height,
-    ],
+    dimensions: () => [color.width, color.height, canvas.width, canvas.height],
   }
 }

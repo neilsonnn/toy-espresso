@@ -8,110 +8,133 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-webgpu', '--disable-background-networking', '--no-first-run'],
 })
 const problems = []
-async function check(width, height, name, slow = false) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
-  const snapshot = (key) => page.screenshot({ path: 'work/' + key + '.png' })
-  page.setDefaultTimeout(8000)
+async function check(mobile) {
+  const viewport = mobile ? { width: 390, height: 844 } : { width: 1480, height: 900 }
+  const page = await browser.newPage({
+    viewport,
+    deviceScaleFactor: 2,
+    hasTouch: mobile,
+    isMobile: mobile,
+  })
+  page.setDefaultTimeout(40000)
+  const snapshot = (key) => page.screenshot({ path: 'work/' + key + '.png', scale: 'css' })
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('console', (m) => {
-    if (['warning', 'error'].includes(m.type())) {
-      if (problems.length < 5) console.log(m.type(), m.text().slice(0, 340))
-      if (m.type() === 'error') problems.push(m.text().slice(0, 200))
-    }
+    if (m.type() === 'error') problems.push(m.text().slice(0, 400))
+    if (['error', 'warning'].includes(m.type()) && problems.length <= 3)
+      console.log(m.type(), m.text().slice(0, 250))
   })
-  if (slow) {
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Network.enable')
-    await cdp.send('Network.emulateNetworkConditions', {
-      offline: false,
-      latency: 65,
-      downloadThroughput: 1250000,
-      uploadThroughput: 500000,
-    })
+  const status = () => page.locator('#panel').evaluate((el) => ({ ...el.dataset }))
+  async function settled(width, height, samples = 64, after = 0) {
+    await page.waitForFunction(
+      ({ width, height, samples, after, mobile }) => {
+        const d = document.querySelector('#panel').dataset,
+          c = document.querySelector('canvas')
+        return (
+          (mobile || document.getElementById('pixels').textContent.includes(width + ' × ' + height)) &&
+          c.clientWidth === width &&
+          c.clientHeight === height &&
+          (mobile || (c.width === width && c.height === height)) &&
+          +d.samples === samples &&
+          +d.renders > after
+        )
+      },
+      { width, height, samples, after, mobile },
+    )
+    const dims = await page.locator('canvas').boundingBox()
+    assert.ok(Math.abs(dims.x - (page.viewportSize().width - width) / 2) <= 0.5)
+    assert.ok(Math.abs(dims.y - (page.viewportSize().height - height) / 2) <= 0.5)
+    console.log(mobile ? 'Mobile' : 'Desktop', dims, await page.textContent('#pixels'))
+    assert.deepEqual(problems, [])
   }
-  await page.goto(url, { waitUntil: 'domcontentloaded' })
-  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 18000 })
+  await page.goto(mobile ? url + '?viewport=50' : url)
+  await page.waitForSelector('body[data-ready]', { state: 'attached' })
   await page.waitForSelector('#opening', { state: 'detached' })
-  await page.waitForTimeout(600)
-  const timing = await page.evaluate(() => ({
-    paint: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),
-    live: Math.round(performance.getEntriesByName('espresso-live')[0].startTime),
-    fadeEnd: Math.round(performance.getEntriesByName('espresso-fade-complete')[0].startTime),
-    assets: performance
-      .getEntriesByType('resource')
-      .filter((r) => /\.(mesh|webp)$/.test(r.name))
-      .map((r) => r.name.split('/').pop()),
-    stats: { ...document.querySelector('#panel').dataset },
-    fps: document.getElementById('fps').textContent,
-  }))
-  console.log(name, timing)
-  assert.deepEqual(
-    timing.assets.sort(),
-    ['linea.mesh', name + '.webp', 'steel.webp', 'shop.webp'].sort(),
+  await settled(mobile ? 390 : 720, mobile ? 844 : 900)
+  const state = await status()
+  assert.equal(state.denoiser, 'true')
+  assert.equal(state.reconstruction, 'false')
+  assert.ok(+state.dispatches > 0)
+  const resources = await page.evaluate(() =>
+    performance.getEntriesByType('resource').map((a) => a.name.split('/').pop()),
   )
-  assert.equal(timing.stats.reconstruction, 'true')
-  assert.equal(timing.stats.denoiser, 'true')
-  assert.ok(+timing.stats.dispatches > 0)
-  await snapshot(name + '-ui')
+  assert.deepEqual(
+    resources.filter((r) => /^(phone|portrait|wide)\.webp$/.test(r)),
+    [mobile ? 'phone.webp' : 'portrait.webp'],
+  )
+  assert.ok(
+    resources.includes('linea.mesh') &&
+      resources.includes('studio.webp') &&
+      resources.includes('rt_hdr_calb_cnrm.tza'),
+  )
+  await snapshot(mobile ? 'phone-ui' : 'desktop-ui')
   await page.click('#settings')
-  await snapshot(name + '-settings')
-  if (!slow) {
-    await page.click('#denoise')
-    await page.waitForSelector('#panel[data-denoiser=false]')
-    await page.waitForTimeout(550)
-    const prev = await page.getAttribute('#panel', 'data-dispatches')
-    await page.waitForTimeout(630)
-    assert.equal(await page.getAttribute('#panel', 'data-dispatches'), prev)
-    await page.click('#denoise')
-    await page.waitForSelector('#panel[data-denoiser=true]')
-    for (const [mode, ratio] of [
-      ['native', '1'],
-      ['spatial', '2'],
-      ['bilinear', '1.7'],
-      ['temporal', '1.25'],
-    ]) {
-      await page.selectOption('#upscale', mode)
-      if (mode !== 'native') await page.selectOption('#ratio', ratio)
-      await page.waitForTimeout(680)
-      console.log(mode, await page.textContent('#pixels'))
-      const [x, , y] = (await page.textContent('#pixels')).split(' ')
-      assert.ok(Math.abs(Number(x) - width / Number(ratio)) < 1.1)
-      assert.ok(Math.abs(Number(y) - height / Number(ratio)) < 1.1)
-    }
-    await page.click('summary')
-    await page.click('#clay')
+  assert.equal(await page.locator('#viewportControl').isVisible(), !mobile)
+  assert.equal(await page.locator('#limitControl').isVisible(), mobile)
+  if (mobile) {
     await page.click('#settings')
-    await page.click('[data-view=whole]')
-    await page.waitForTimeout(950)
-    await snapshot('clay')
-    await page.click('#play')
-    assert.equal(await page.getAttribute('#play', 'aria-label'), 'Play')
-    await page.click('#settings')
-    await page.click('#clay')
-    await page.click('#settings')
-    await page.waitForTimeout(500)
-    await snapshot('whole')
-    await page.click('[data-view=pour]')
-    await page.waitForTimeout(990)
-    await snapshot('pour')
-    await page.mouse.move(350, 300)
-    await page.mouse.down()
-    await page.mouse.move(470, 390, { steps: 7 })
-    await page.mouse.up()
-    await page.mouse.wheel(0, -100)
-    await page.waitForTimeout(480)
-    await snapshot('drag')
-    await page.setViewportSize({ width: 650, height: 840 })
-    await page.click('#settings')
-    await page.click('#reset')
-    await page.waitForTimeout(900)
-    await snapshot('resize')
+    await page.setViewportSize({ width: 844, height: 390 })
+    await settled(844, 390, 64, +state.renders)
+    await snapshot('phone-landscape')
+    await page.close()
+    return
   }
+  await page.locator('#viewport').evaluate((el) => {
+    el.value = '50'
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await settled(360, 450, 64, +state.renders)
+  assert.equal(new URL(page.url()).searchParams.get('viewport'), '50')
+  await snapshot('desktop-half')
+  await page.click('#denoise')
+  await page.waitForSelector('#panel[data-denoiser=false]')
+  const raw = await status()
+  await page.click('#denoise')
+  await page.waitForSelector('#panel[data-denoiser=true]')
+  assert.equal(raw.renders, (await status()).renders)
+  await page.selectOption('#samples', '8')
+  await settled(360, 450, 8, +raw.renders)
+  const oldModel = +(await status()).renders
+  await page.selectOption('#network', 'fast')
+  await settled(360, 450, 8, oldModel)
+  await page.waitForFunction(() => document.getElementById('sampleCount').textContent.includes('fast'))
+  for (const mode of ['spatial', 'bilinear', 'temporal', 'native']) {
+    const before = +(await status()).renders
+    await page.selectOption('#upscale', mode)
+    await settled(360, 450, 8, before)
+    const reconstructed = ['spatial', 'temporal'].includes(mode)
+    await page.waitForFunction(
+      (value) => document.querySelector('#panel').dataset.reconstruction === value,
+      String(reconstructed),
+    )
+    assert.match(
+      await page.textContent('#pixels'),
+      mode === 'native' ? /360 × 450 · 1×/ : /240 × 300 → 360 × 450/,
+    )
+  }
+  await page.click('#settings')
+  await page.click('#play')
+  await page.waitForFunction(
+    () =>
+      document.getElementById('play').ariaLabel === 'Pause' &&
+      document.querySelector('#panel').dataset.samples === '4',
+  )
+  await page.click('#play')
+  await page.click('[data-view=pour]')
+  await page.waitForTimeout(850)
+  await settled(360, 450, 8)
+  await snapshot('pour')
+  await page.setViewportSize({ width: 799, height: 683 })
+  await settled(272, 340, 8)
+  await page.click('#settings')
+  await page.click('#reset')
+  await settled(544, 680)
+  assert.equal(new URL(page.url()).searchParams.has('viewport'), false)
   await page.close()
 }
 try {
-  await check(1240, 840, 'wide')
-  await check(390, 844, 'phone', true)
+  await check(false)
+  await check(true)
   assert.deepEqual(problems, [])
 } finally {
   await browser.close()

@@ -1,0 +1,6338 @@
+{
+  "settings": {
+    "max_bounces": 8,
+    "diffuse_bounces": 2,
+    "glossy_bounces": 5,
+    "transmission_bounces": 3,
+    "transparent_max_bounces": 8,
+    "samples": 64,
+    "sample_clamp_direct": 34.0,
+    "sample_clamp_indirect": 12.0,
+    "blur_glossy": 0.16,
+    "filter_width": 1.24,
+    "denoiser": "OPENIMAGEDENOISE",
+    "pixel_filter_type": "BLACKMAN_HARRIS",
+    "camera": "02 • Reference angle",
+    "lens": 124.0,
+    "sensor": 36.0,
+    "exposure": -1.328,
+    "view": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "lights": [
+      {
+        "name": "Window",
+        "position": [
+          558.0,
+          -457.0,
+          613.0
+        ],
+        "rotation": [
+          0.364953,
+          0.151402,
+          0.352009,
+          0.848514
+        ],
+        "tracked": false,
+        "size": [
+          275.0,
+          605.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.841,
+          0.935,
+          1.0
+        ],
+        "watts": 23503.675781,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Front • silk",
+        "position": [
+          -124.0,
+          -624.0,
+          460.0
+        ],
+        "rotation": [
+          0.435064,
+          -0.07164,
+          -0.145831,
+          0.885619
+        ],
+        "tracked": false,
+        "size": [
+          287.0,
+          258.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.925,
+          0.859
+        ],
+        "watts": 7452.461914,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Accent • rim",
+        "position": [
+          -511.0,
+          290.0,
+          428.0
+        ],
+        "rotation": [
+          0.266138,
+          -0.396449,
+          -0.729503,
+          0.489719
+        ],
+        "tracked": false,
+        "size": [
+          94.0,
+          357.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.78,
+          0.57
+        ],
+        "watts": 29609.818359,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Edge • soffit",
+        "position": [
+          193.0,
+          323.0,
+          697.0
+        ],
+        "rotation": [
+          0.028539,
+          0.132434,
+          0.968547,
+          0.208716
+        ],
+        "tracked": false,
+        "size": [
+          616.0,
+          82.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.943,
+          0.831
+        ],
+        "watts": 65612.78125,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Through • bounce",
+        "position": [
+          -506.0,
+          -135.0,
+          130.0
+        ],
+        "rotation": [
+          0.47279,
+          -0.362817,
+          -0.488872,
+          0.637054
+        ],
+        "tracked": false,
+        "size": [
+          63.0,
+          360.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.733,
+          0.832,
+          1.0
+        ],
+        "watts": 3019.156006,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Side • chrome catch",
+        "position": [
+          -489.0,
+          -985.0,
+          67.0
+        ],
+        "rotation": [
+          0.682321,
+          -0.183192,
+          -0.183514,
+          0.683521
+        ],
+        "tracked": false,
+        "size": [
+          61.0,
+          548.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.756,
+          0.839,
+          1.0
+        ],
+        "watts": 4000.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rail • neon",
+        "position": [
+          -170.0,
+          -740.0,
+          61.0
+        ],
+        "rotation": [
+          0.643946,
+          -0.115377,
+          -0.133387,
+          0.744466
+        ],
+        "tracked": false,
+        "size": [
+          107.0,
+          26.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.9,
+          0.845
+        ],
+        "watts": 93.415283,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Fill • porcelain",
+        "position": [
+          164.0,
+          -478.0,
+          -26.0
+        ],
+        "rotation": [
+          0.662407,
+          0.040569,
+          0.045728,
+          0.746646
+        ],
+        "tracked": false,
+        "size": [
+          299.0,
+          145.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.885,
+          0.956,
+          1.0
+        ],
+        "watts": 3000.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Backplate • kick",
+        "position": [
+          106.0,
+          700.0,
+          157.0
+        ],
+        "rotation": [
+          -0.0,
+          -0.523918,
+          -0.851769,
+          0.0
+        ],
+        "tracked": false,
+        "size": [
+          418.0,
+          86.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "watts": 20146.869141,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Upper edge • sidelight",
+        "position": [
+          651.0,
+          208.0,
+          354.0
+        ],
+        "rotation": [
+          0.263261,
+          0.265768,
+          0.658868,
+          0.652652
+        ],
+        "tracked": false,
+        "size": [
+          194.0,
+          157.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.831,
+          0.913,
+          1.0
+        ],
+        "watts": 12880.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "On-camera • daylight flash",
+        "position": [
+          -86.043777,
+          206.580078,
+          -12.13081
+        ],
+        "rotation": [
+          -0.068181,
+          -0.04383,
+          -0.018926,
+          0.99653
+        ],
+        "tracked": true,
+        "size": [
+          28.0,
+          23.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.949,
+          0.909
+        ],
+        "watts": 39800000.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • distant cool strip",
+        "position": [
+          -725.0,
+          -723.0,
+          233.0
+        ],
+        "rotation": [
+          0.586829,
+          -0.243547,
+          -0.296007,
+          0.71323
+        ],
+        "tracked": false,
+        "size": [
+          17.0,
+          76.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.509,
+          0.723,
+          1.0
+        ],
+        "watts": 5680.449219,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Vitrine • diffused",
+        "position": [
+          -55.0,
+          -816.0,
+          173.0
+        ],
+        "rotation": [
+          0.662135,
+          -0.056622,
+          -0.063668,
+          0.744525
+        ],
+        "tracked": false,
+        "size": [
+          525.0,
+          350.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.93,
+          0.816
+        ],
+        "watts": 31310.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • cyan transom",
+        "position": [
+          -444.0,
+          -970.0,
+          90.0
+        ],
+        "rotation": [
+          0.687701,
+          -0.133789,
+          -0.136265,
+          0.700428
+        ],
+        "tracked": false,
+        "size": [
+          63.0,
+          5.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.24,
+          0.705,
+          1.0
+        ],
+        "watts": 264.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • edge reflector",
+        "position": [
+          -835.0,
+          -833.0,
+          99.0
+        ],
+        "rotation": [
+          0.659614,
+          -0.234976,
+          -0.239578,
+          0.672531
+        ],
+        "tracked": false,
+        "size": [
+          18.0,
+          228.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.616,
+          0.784,
+          1.0
+        ],
+        "watts": 418.820679,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • polisher",
+        "position": [
+          -363.0,
+          -835.0,
+          241.0
+        ],
+        "rotation": [
+          0.599907,
+          -0.127131,
+          -0.163758,
+          0.772744
+        ],
+        "tracked": false,
+        "size": [
+          88.0,
+          63.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.726,
+          0.844,
+          1.0
+        ],
+        "watts": 18200.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • stainless edge",
+        "position": [
+          -86.0,
+          -879.0,
+          239.0
+        ],
+        "rotation": [
+          0.661063,
+          -0.032631,
+          -0.036957,
+          0.748709
+        ],
+        "tracked": false,
+        "size": [
+          109.0,
+          379.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.98,
+          0.894,
+          0.846
+        ],
+        "watts": 2427.251465,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • floor bounce",
+        "position": [
+          0.0,
+          -341.0,
+          -432.0
+        ],
+        "rotation": [
+          0.033935,
+          -0.627202,
+          -0.776981,
+          0.042038
+        ],
+        "tracked": false,
+        "size": [
+          542.0,
+          429.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.828,
+          0.739,
+          0.966
+        ],
+        "watts": 1600.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • bronze return",
+        "position": [
+          -467.0,
+          -994.0,
+          -84.269997
+        ],
+        "rotation": [
+          0.7398,
+          -0.180396,
+          -0.153558,
+          0.629741
+        ],
+        "tracked": false,
+        "size": [
+          344.0,
+          82.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.508,
+          0.453
+        ],
+        "watts": 11310.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Shop • reflector panel",
+        "position": [
+          67.0,
+          -447.0,
+          68.0
+        ],
+        "rotation": [
+          0.649799,
+          0.04908,
+          0.057129,
+          0.756365
+        ],
+        "tracked": false,
+        "size": [
+          115.0,
+          177.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.918,
+          0.833
+        ],
+        "watts": 3930.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bounce • warm metalwork",
+        "position": [
+          -96.0,
+          -669.0,
+          373.0
+        ],
+        "rotation": [
+          0.532771,
+          -0.024635,
+          -0.039072,
+          0.844998
+        ],
+        "tracked": false,
+        "size": [
+          184.0,
+          435.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.895,
+          0.83
+        ],
+        "watts": 6349.032227,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bounce • cool stainless",
+        "position": [
+          -309.0,
+          -725.0,
+          -4.0
+        ],
+        "rotation": [
+          0.7204,
+          -0.125497,
+          -0.117064,
+          0.67199
+        ],
+        "tracked": false,
+        "size": [
+          57.0,
+          179.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.539,
+          0.677,
+          1.0
+        ],
+        "watts": 1157.685425,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Kicker • valve",
+        "position": [
+          -219.0,
+          -433.0,
+          173.0
+        ],
+        "rotation": [
+          0.645952,
+          0.036003,
+          0.042435,
+          0.761347
+        ],
+        "tracked": false,
+        "size": [
+          86.0,
+          145.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.78
+        ],
+        "watts": 74.800003,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Cobalt glass • reflection",
+        "position": [
+          -397.0,
+          -933.0,
+          89.0
+        ],
+        "rotation": [
+          0.700043,
+          -0.127904,
+          -0.126272,
+          0.691112
+        ],
+        "tracked": false,
+        "size": [
+          4.4,
+          58.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.152,
+          0.97,
+          1.0
+        ],
+        "watts": 140.647797,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Distant reflection • café door",
+        "position": [
+          -700.0,
+          -797.0,
+          96.0
+        ],
+        "rotation": [
+          0.675063,
+          -0.214074,
+          -0.213416,
+          0.67299
+        ],
+        "tracked": false,
+        "size": [
+          103.0,
+          126.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.364,
+          0.615,
+          1.0
+        ],
+        "watts": 1065.787231,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • rim",
+        "position": [
+          24.0,
+          -147.0,
+          65.0
+        ],
+        "rotation": [
+          0.55298,
+          0.085568,
+          0.126739,
+          0.819041
+        ],
+        "tracked": false,
+        "size": [
+          96.0,
+          15.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.834,
+          0.673
+        ],
+        "watts": 30.350536,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Return • kickplate",
+        "position": [
+          -245.0,
+          -579.0,
+          -132.0
+        ],
+        "rotation": [
+          0.678333,
+          -0.112982,
+          -0.119281,
+          0.716151
+        ],
+        "tracked": false,
+        "size": [
+          335.0,
+          120.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.928,
+          0.802,
+          0.82
+        ],
+        "watts": 11710.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Cup • bounce",
+        "position": [
+          -75.0,
+          -198.0,
+          -156.0
+        ],
+        "rotation": [
+          0.4019,
+          -0.102482,
+          -0.224832,
+          0.881717
+        ],
+        "tracked": false,
+        "size": [
+          132.0,
+          38.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.933,
+          0.827
+        ],
+        "watts": 384.907288,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Steam • ivory fill",
+        "position": [
+          -257.0,
+          -265.0,
+          73.0
+        ],
+        "rotation": [
+          0.720184,
+          -0.212572,
+          -0.186957,
+          0.6334
+        ],
+        "tracked": false,
+        "size": [
+          54.0,
+          76.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.941,
+          0.879
+        ],
+        "watts": 30500.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Cabinet • soft blue overhead",
+        "position": [
+          -16.0,
+          -577.0,
+          204.0
+        ],
+        "rotation": [
+          0.618309,
+          -0.014844,
+          -0.01886,
+          0.785569
+        ],
+        "tracked": false,
+        "size": [
+          87.0,
+          248.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.755,
+          0.881,
+          1.0
+        ],
+        "watts": 474.583038,
+        "diffuse": true,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Glint • bayonet",
+        "position": [
+          180.0,
+          -780.0,
+          -47.0
+        ],
+        "rotation": [
+          0.734112,
+          0.081507,
+          0.074389,
+          0.670002
+        ],
+        "tracked": false,
+        "size": [
+          32.0,
+          8.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.528,
+          0.72,
+          1.0
+        ],
+        "watts": 2320.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Door • cyan strip",
+        "position": [
+          -397.0,
+          -780.0,
+          108.0
+        ],
+        "rotation": [
+          0.658545,
+          -0.167958,
+          -0.181287,
+          0.710805
+        ],
+        "tracked": false,
+        "size": [
+          9.0,
+          88.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.369,
+          0.67,
+          1.0
+        ],
+        "watts": 300.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • cutting edge",
+        "position": [
+          -205.0,
+          -780.0,
+          95.0
+        ],
+        "rotation": [
+          0.676613,
+          -0.094329,
+          -0.100835,
+          0.723277
+        ],
+        "tracked": false,
+        "size": [
+          49.0,
+          202.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.957,
+          0.957,
+          1.0
+        ],
+        "watts": 2270.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Door • soft warmth",
+        "position": [
+          -524.0,
+          -786.0,
+          -19.0
+        ],
+        "rotation": [
+          0.688948,
+          -0.245529,
+          -0.228934,
+          0.642382
+        ],
+        "tracked": false,
+        "size": [
+          294.0,
+          66.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.638,
+          0.514
+        ],
+        "watts": 1130.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Door • handle strip",
+        "position": [
+          444.0,
+          -540.0,
+          14.0
+        ],
+        "rotation": [
+          0.675737,
+          0.256915,
+          0.245541,
+          0.645821
+        ],
+        "tracked": false,
+        "size": [
+          29.0,
+          251.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.884,
+          0.943,
+          1.0
+        ],
+        "watts": 925.90863,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "North • narrow fill",
+        "position": [
+          -612.0,
+          -953.0,
+          122.0
+        ],
+        "rotation": [
+          0.651527,
+          -0.200147,
+          -0.21488,
+          0.699486
+        ],
+        "tracked": false,
+        "size": [
+          62.0,
+          38.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.479,
+          0.659,
+          1.0
+        ],
+        "watts": 340.726562,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "North • high return",
+        "position": [
+          -22.0,
+          -935.0,
+          -287.0
+        ],
+        "rotation": [
+          0.821025,
+          -0.01199,
+          -0.008334,
+          0.570705
+        ],
+        "tracked": false,
+        "size": [
+          398.0,
+          59.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.706,
+          0.815,
+          1.0
+        ],
+        "watts": 5471.413574,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bar • rear bounce",
+        "position": [
+          -201.0,
+          -691.0,
+          28.0
+        ],
+        "rotation": [
+          0.706975,
+          -0.109485,
+          -0.10693,
+          0.690482
+        ],
+        "tracked": false,
+        "size": [
+          10.0,
+          199.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.82,
+          0.861,
+          1.0
+        ],
+        "watts": 208.003632,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bar • lower edge",
+        "position": [
+          309.0,
+          -540.0,
+          -53.0
+        ],
+        "rotation": [
+          0.73417,
+          0.208024,
+          0.176194,
+          0.621833
+        ],
+        "tracked": false,
+        "size": [
+          17.0,
+          147.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.972,
+          0.901,
+          0.84
+        ],
+        "watts": 1978.419556,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bar • nickel hair light",
+        "position": [
+          -352.0,
+          -337.0,
+          28.0
+        ],
+        "rotation": [
+          0.65018,
+          -0.30762,
+          -0.297116,
+          0.627979
+        ],
+        "tracked": false,
+        "size": [
+          17.0,
+          121.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.84,
+          0.898,
+          1.0
+        ],
+        "watts": 39.005013,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Café • inner counter",
+        "position": [
+          -275.0,
+          -799.0,
+          -233.0
+        ],
+        "rotation": [
+          0.801422,
+          -0.143519,
+          -0.10235,
+          0.571532
+        ],
+        "tracked": false,
+        "size": [
+          338.0,
+          96.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.513,
+          0.596,
+          0.96
+        ],
+        "watts": 7574.680176,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Café • pendant",
+        "position": [
+          34.0,
+          -734.0,
+          -89.0
+        ],
+        "rotation": [
+          0.770973,
+          0.016777,
+          0.01385,
+          0.636496
+        ],
+        "tracked": false,
+        "size": [
+          137.0,
+          16.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.893,
+          0.972,
+          1.0
+        ],
+        "watts": 979.272644,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Flash return • under lens",
+        "position": [
+          -28.832695,
+          -177.434158,
+          -508.7323
+        ],
+        "rotation": [
+          0.17386,
+          -0.011377,
+          -0.007892,
+          0.984673
+        ],
+        "tracked": true,
+        "size": [
+          482.0,
+          79.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.949,
+          0.973,
+          1.0
+        ],
+        "watts": 37200.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Flash return • boss",
+        "position": [
+          176.728653,
+          -298.37149,
+          -497.975128
+        ],
+        "rotation": [
+          0.229706,
+          0.093832,
+          -0.013394,
+          0.968634
+        ],
+        "tracked": true,
+        "size": [
+          280.0,
+          106.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.978,
+          0.952
+        ],
+        "watts": 8730.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Flash return • glint",
+        "position": [
+          -87.544128,
+          -73.723633,
+          -525.03125
+        ],
+        "rotation": [
+          0.133642,
+          -0.09935,
+          -0.011646,
+          0.985968
+        ],
+        "tracked": true,
+        "size": [
+          68.0,
+          14.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.332,
+          0.691,
+          1.0
+        ],
+        "watts": 1320.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Reflected sail • below",
+        "position": [
+          -237.0,
+          -448.0,
+          -297.0
+        ],
+        "rotation": [
+          0.828245,
+          -0.213379,
+          -0.129269,
+          0.501766
+        ],
+        "tracked": false,
+        "size": [
+          240.0,
+          97.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.931,
+          0.825
+        ],
+        "watts": 325.748505,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Milk room • shade",
+        "position": [
+          -516.0,
+          -828.0,
+          -10.0
+        ],
+        "rotation": [
+          0.704801,
+          -0.166381,
+          -0.158442,
+          0.67117
+        ],
+        "tracked": false,
+        "size": [
+          319.0,
+          56.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.742,
+          0.661
+        ],
+        "watts": 233.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Fascia • window white",
+        "position": [
+          -159.0,
+          -713.0,
+          121.0
+        ],
+        "rotation": [
+          0.677041,
+          -0.116223,
+          -0.122951,
+          0.716234
+        ],
+        "tracked": false,
+        "size": [
+          73.0,
+          144.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.992,
+          0.969,
+          1.0
+        ],
+        "watts": 613.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Lower edge • ambient",
+        "position": [
+          -456.0,
+          -701.0,
+          -229.0
+        ],
+        "rotation": [
+          0.732363,
+          -0.222207,
+          -0.186874,
+          0.615912
+        ],
+        "tracked": false,
+        "size": [
+          382.0,
+          58.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.818,
+          0.808,
+          1.0
+        ],
+        "watts": 1800.789062,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Reflected room • vertical",
+        "position": [
+          1042.0,
+          -518.0,
+          -122.0
+        ],
+        "rotation": [
+          0.626531,
+          0.399158,
+          0.359691,
+          0.564583
+        ],
+        "tracked": false,
+        "size": [
+          124.0,
+          292.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.979,
+          0.984,
+          1.0
+        ],
+        "watts": 24352.404297,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bar • small catch",
+        "position": [
+          -100.0,
+          -572.0,
+          -239.0
+        ],
+        "rotation": [
+          0.833152,
+          -0.051609,
+          -0.034043,
+          0.549578
+        ],
+        "tracked": false,
+        "size": [
+          79.0,
+          62.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.866,
+          0.927,
+          1.0
+        ],
+        "watts": 299.75,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • wide kicker",
+        "position": [
+          -99.0,
+          -565.0,
+          135.0
+        ],
+        "rotation": [
+          0.670846,
+          -0.117196,
+          -0.126019,
+          0.721353
+        ],
+        "tracked": false,
+        "size": [
+          123.0,
+          211.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.946,
+          0.958,
+          1.0
+        ],
+        "watts": 1345.436646,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • tray",
+        "position": [
+          -184.0,
+          373.0,
+          42.0
+        ],
+        "rotation": [
+          0.082032,
+          -0.51505,
+          -0.842606,
+          0.134201
+        ],
+        "tracked": false,
+        "size": [
+          143.0,
+          127.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.885,
+          0.937,
+          1.0
+        ],
+        "watts": 31270.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Bayonet • pin light",
+        "position": [
+          -119.68396,
+          -93.107475,
+          -442.754547
+        ],
+        "rotation": [
+          0.131568,
+          -0.098264,
+          -0.011816,
+          0.986354
+        ],
+        "tracked": true,
+        "size": [
+          8.0,
+          6.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.73,
+          0.829,
+          1.0
+        ],
+        "watts": 1530.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Polished basket • bar edge",
+        "position": [
+          -43.468533,
+          -105.993767,
+          -677.516418
+        ],
+        "rotation": [
+          0.175096,
+          -0.070485,
+          -0.007638,
+          0.981995
+        ],
+        "tracked": true,
+        "size": [
+          51.0,
+          17.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.961,
+          0.919,
+          1.0
+        ],
+        "watts": 28810.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 1
+      },
+      {
+        "name": "Brass • door trim",
+        "position": [
+          -394.0,
+          -782.0,
+          -80.0
+        ],
+        "rotation": [
+          0.696084,
+          -0.173595,
+          -0.168575,
+          0.675955
+        ],
+        "tracked": false,
+        "size": [
+          8.0,
+          93.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.558,
+          0.21
+        ],
+        "watts": 1950.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Door • latch reflector",
+        "position": [
+          -520.0,
+          -784.0,
+          86.0
+        ],
+        "rotation": [
+          0.690086,
+          -0.17951,
+          -0.176504,
+          0.678531
+        ],
+        "tracked": false,
+        "size": [
+          7.0,
+          5.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.802,
+          0.935,
+          1.0
+        ],
+        "watts": 1950.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plinth • shelf glint",
+        "position": [
+          -281.0,
+          -715.0,
+          -411.0
+        ],
+        "rotation": [
+          0.781174,
+          -0.188895,
+          -0.139858,
+          0.578383
+        ],
+        "tracked": false,
+        "size": [
+          334.0,
+          6.8
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.37,
+          0.122
+        ],
+        "watts": 2200.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plinth • shelf blue",
+        "position": [
+          -399.0,
+          -726.0,
+          -369.0
+        ],
+        "rotation": [
+          0.756535,
+          -0.213057,
+          -0.1676,
+          0.595123
+        ],
+        "tracked": false,
+        "size": [
+          254.0,
+          27.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.141,
+          0.322,
+          1.0
+        ],
+        "watts": 191.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Window • back bar",
+        "position": [
+          -100.0,
+          -666.0,
+          -76.0
+        ],
+        "rotation": [
+          0.72416,
+          -0.07652,
+          -0.07202,
+          0.68158
+        ],
+        "tracked": false,
+        "size": [
+          6.8,
+          146.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.743,
+          0.842,
+          1.0
+        ],
+        "watts": 198.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Café • splash catch",
+        "position": [
+          -172.0,
+          -852.0,
+          -38.0
+        ],
+        "rotation": [
+          0.695974,
+          -0.08603,
+          -0.087456,
+          0.70751
+        ],
+        "tracked": false,
+        "size": [
+          4.2,
+          150.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.621,
+          0.774,
+          1.0
+        ],
+        "watts": 1250.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Floor • white flannel",
+        "position": [
+          -405.878967,
+          -333.211029,
+          -680.35022
+        ],
+        "rotation": [
+          0.175686,
+          -0.309907,
+          -0.002882,
+          0.93439
+        ],
+        "tracked": true,
+        "size": [
+          49.0,
+          28.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.793,
+          0.857,
+          1.0
+        ],
+        "watts": 11640.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Back bar • white apron",
+        "position": [
+          -421.0,
+          -726.0,
+          -397.0
+        ],
+        "rotation": [
+          0.774049,
+          -0.206433,
+          -0.154231,
+          0.578313
+        ],
+        "tracked": false,
+        "size": [
+          416.0,
+          26.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.514,
+          0.604,
+          1.0
+        ],
+        "watts": 80.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Gauge • shop edge",
+        "position": [
+          -186.0,
+          -790.0,
+          84.0
+        ],
+        "rotation": [
+          0.698622,
+          -0.128031,
+          -0.126893,
+          0.692411
+        ],
+        "tracked": false,
+        "size": [
+          13.0,
+          132.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.945,
+          0.956,
+          1.0
+        ],
+        "watts": 591.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plate • glass edge",
+        "position": [
+          -243.0,
+          -713.0,
+          -390.0
+        ],
+        "rotation": [
+          0.760182,
+          -0.217127,
+          -0.168178,
+          0.588808
+        ],
+        "tracked": false,
+        "size": [
+          137.0,
+          68.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.632,
+          0.772,
+          1.0
+        ],
+        "watts": 1440.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plate • tungsten kick",
+        "position": [
+          -251.0,
+          -563.0,
+          -406.0
+        ],
+        "rotation": [
+          0.753041,
+          -0.273204,
+          -0.204143,
+          0.562685
+        ],
+        "tracked": false,
+        "size": [
+          169.0,
+          18.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.487,
+          0.263
+        ],
+        "watts": 1640.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Chrome • pinpoint",
+        "position": [
+          -290.703888,
+          -105.973427,
+          -776.661194
+        ],
+        "rotation": [
+          0.180475,
+          -0.325015,
+          -0.000568,
+          0.928328
+        ],
+        "tracked": true,
+        "size": [
+          66.0,
+          24.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.948,
+          0.911,
+          0.899
+        ],
+        "watts": 12250.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 2
+      },
+      {
+        "name": "Window • far shop",
+        "position": [
+          -153.0,
+          -780.0,
+          76.0
+        ],
+        "rotation": [
+          0.705143,
+          -0.118038,
+          -0.115433,
+          0.689577
+        ],
+        "tracked": false,
+        "size": [
+          26.0,
+          84.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.963,
+          0.956,
+          1.0
+        ],
+        "watts": 1250.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Prism • chrome edge",
+        "position": [
+          -161.0,
+          -780.0,
+          74.0
+        ],
+        "rotation": [
+          0.705424,
+          -0.121677,
+          -0.11869,
+          0.688102
+        ],
+        "tracked": false,
+        "size": [
+          2.7,
+          4.1
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.866,
+          0.738
+        ],
+        "watts": 78.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat",
+        "position": [
+          -182.0,
+          -780.0,
+          -269.0
+        ],
+        "rotation": [
+          0.757902,
+          -0.117485,
+          -0.098299,
+          0.634129
+        ],
+        "tracked": false,
+        "size": [
+          58.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 142.2603,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.001",
+        "position": [
+          -179.899994,
+          -780.0,
+          -273.75
+        ],
+        "rotation": [
+          0.75966,
+          -0.116906,
+          -0.097304,
+          0.632283
+        ],
+        "tracked": false,
+        "size": [
+          56.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 226.562698,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.002",
+        "position": [
+          -177.800003,
+          -780.0,
+          -278.5
+        ],
+        "rotation": [
+          0.761412,
+          -0.116322,
+          -0.096312,
+          0.630432
+        ],
+        "tracked": false,
+        "size": [
+          54.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 310.865112,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.003",
+        "position": [
+          -175.699997,
+          -780.0,
+          -283.25
+        ],
+        "rotation": [
+          0.763158,
+          -0.115732,
+          -0.095323,
+          0.628578
+        ],
+        "tracked": false,
+        "size": [
+          52.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 395.167511,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.004",
+        "position": [
+          -173.600006,
+          -780.0,
+          -288.0
+        ],
+        "rotation": [
+          0.764897,
+          -0.115136,
+          -0.094336,
+          0.626719
+        ],
+        "tracked": false,
+        "size": [
+          50.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 479.469879,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.005",
+        "position": [
+          -171.5,
+          -780.0,
+          -292.75
+        ],
+        "rotation": [
+          0.766629,
+          -0.114534,
+          -0.093353,
+          0.624857
+        ],
+        "tracked": false,
+        "size": [
+          48.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 563.772278,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Rack • polished slat.006",
+        "position": [
+          -169.399994,
+          -780.0,
+          -297.5
+        ],
+        "rotation": [
+          0.768355,
+          -0.113926,
+          -0.092373,
+          0.622992
+        ],
+        "tracked": false,
+        "size": [
+          46.0,
+          1.65
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.567,
+          0.765,
+          1.0
+        ],
+        "watts": 648.074707,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plinth • low blue wash",
+        "position": [
+          -46.0,
+          -780.0,
+          -413.0
+        ],
+        "rotation": [
+          0.795108,
+          -0.099054,
+          -0.073967,
+          0.593734
+        ],
+        "tracked": false,
+        "size": [
+          159.0,
+          73.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.59,
+          0.728,
+          1.0
+        ],
+        "watts": 5030.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plinth • warm trim",
+        "position": [
+          -122.0,
+          -780.0,
+          -423.0
+        ],
+        "rotation": [
+          0.789979,
+          -0.141593,
+          -0.105248,
+          0.587203
+        ],
+        "tracked": false,
+        "size": [
+          15.0,
+          97.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.721,
+          0.456
+        ],
+        "watts": 441.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Plinth • worn floor",
+        "position": [
+          -217.0,
+          -780.0,
+          -473.0
+        ],
+        "rotation": [
+          0.802481,
+          -0.152215,
+          -0.107516,
+          0.566829
+        ],
+        "tracked": false,
+        "size": [
+          365.0,
+          12.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.979,
+          0.376,
+          0.173
+        ],
+        "watts": 8690.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Return • inner bowl",
+        "position": [
+          27.0,
+          81.0,
+          -44.0
+        ],
+        "rotation": [
+          0.027214,
+          -0.50805,
+          -0.859665,
+          0.046048
+        ],
+        "tracked": false,
+        "size": [
+          67.0,
+          12.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.854,
+          0.718
+        ],
+        "watts": 14380.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Flash • lintel bounce",
+        "position": [
+          22.0,
+          -168.0,
+          -3.0
+        ],
+        "rotation": [
+          0.309754,
+          -0.083501,
+          -0.246524,
+          0.914498
+        ],
+        "tracked": false,
+        "size": [
+          52.0,
+          38.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.892,
+          0.794
+        ],
+        "watts": 3060.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Inner lip • warm jet reflection",
+        "position": [
+          48.0,
+          84.0,
+          -87.0
+        ],
+        "rotation": [
+          0.130277,
+          0.691804,
+          0.697968,
+          0.131438
+        ],
+        "tracked": false,
+        "size": [
+          42.0,
+          35.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.619,
+          0.306
+        ],
+        "watts": 132000.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": true,
+        "mask": 4
+      },
+      {
+        "name": "Glass • outer rim",
+        "position": [
+          -120.0,
+          -817.0,
+          19.0
+        ],
+        "rotation": [
+          0.704222,
+          -0.102005,
+          -0.100721,
+          0.695358
+        ],
+        "tracked": false,
+        "size": [
+          171.0,
+          223.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.957,
+          0.919
+        ],
+        "watts": 10700.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Counter • reflected cherry",
+        "position": [
+          -554.0,
+          -903.0,
+          -5.0
+        ],
+        "rotation": [
+          0.707358,
+          -0.17871,
+          -0.167517,
+          0.663057
+        ],
+        "tracked": false,
+        "size": [
+          196.0,
+          59.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.582,
+          0.31
+        ],
+        "watts": 571.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Counter • shaded menu",
+        "position": [
+          -392.0,
+          -791.0,
+          -12.0
+        ],
+        "rotation": [
+          0.716151,
+          -0.165948,
+          -0.153036,
+          0.660431
+        ],
+        "tracked": false,
+        "size": [
+          128.0,
+          106.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.735,
+          0.586
+        ],
+        "watts": 2260.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Glass • bead",
+        "position": [
+          -185.0,
+          -780.0,
+          74.0
+        ],
+        "rotation": [
+          0.706941,
+          -0.125966,
+          -0.122087,
+          0.685173
+        ],
+        "tracked": false,
+        "size": [
+          2.5,
+          4.1
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.975,
+          0.891
+        ],
+        "watts": 78.048767,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Glass • bead.001",
+        "position": [
+          -178.0,
+          -780.0,
+          94.0
+        ],
+        "rotation": [
+          0.698488,
+          -0.121367,
+          -0.120734,
+          0.694844
+        ],
+        "tracked": false,
+        "size": [
+          2.5,
+          4.1
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.975,
+          0.891
+        ],
+        "watts": 175.753189,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Glass • bead.002",
+        "position": [
+          -173.0,
+          -780.0,
+          78.0
+        ],
+        "rotation": [
+          0.70611,
+          -0.12045,
+          -0.117334,
+          0.687847
+        ],
+        "tracked": false,
+        "size": [
+          2.5,
+          4.1
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.975,
+          0.891
+        ],
+        "watts": 229.555206,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Door • hatched bezel",
+        "position": [
+          -442.0,
+          -695.0,
+          -123.0
+        ],
+        "rotation": [
+          0.715645,
+          -0.148949,
+          -0.139049,
+          0.66808
+        ],
+        "tracked": false,
+        "size": [
+          9.0,
+          114.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.591,
+          0.781,
+          1.0
+        ],
+        "watts": 804.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": false,
+        "mask": 0
+      },
+      {
+        "name": "Refill • side room",
+        "position": [
+          -82.0,
+          -211.0,
+          97.0
+        ],
+        "rotation": [
+          0.586387,
+          0.083847,
+          0.114043,
+          0.797568
+        ],
+        "tracked": false,
+        "size": [
+          104.0,
+          95.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.758,
+          0.913,
+          1.0
+        ],
+        "watts": 407000.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": true,
+        "mask": 8
+      },
+      {
+        "name": "Pilot • flash rim",
+        "position": [
+          113.599998,
+          -294.0,
+          112.0
+        ],
+        "rotation": [
+          0.666676,
+          0.242642,
+          0.24103,
+          0.662248
+        ],
+        "tracked": false,
+        "size": [
+          39.0,
+          73.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 17400.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 16
+      },
+      {
+        "name": "Pilot • soft return",
+        "position": [
+          -39.0,
+          -67.199997,
+          114.0
+        ],
+        "rotation": [
+          0.521336,
+          0.477711,
+          0.477712,
+          0.521336
+        ],
+        "tracked": false,
+        "size": [
+          5.5,
+          43.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 1416.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 32
+      },
+      {
+        "name": "Switch • frame edge",
+        "position": [
+          153.800003,
+          -208.699997,
+          106.0
+        ],
+        "rotation": [
+          0.661748,
+          0.2685,
+          0.263182,
+          0.64864
+        ],
+        "tracked": false,
+        "size": [
+          44.0,
+          78.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 41100.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 64
+      },
+      {
+        "name": "Switch • top return",
+        "position": [
+          11.0,
+          -265.0,
+          106.0
+        ],
+        "rotation": [
+          0.714124,
+          -0.006257,
+          -0.006133,
+          0.699965
+        ],
+        "tracked": false,
+        "size": [
+          31.0,
+          77.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 15900.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 128
+      },
+      {
+        "name": "Switch • bevel return",
+        "position": [
+          65.0,
+          -65.699997,
+          109.0
+        ],
+        "rotation": [
+          0.503487,
+          0.496488,
+          0.496488,
+          0.503487
+        ],
+        "tracked": false,
+        "size": [
+          8.0,
+          59.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 2100.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 256
+      },
+      {
+        "name": "Dial • store window",
+        "position": [
+          -20.700001,
+          -140.800003,
+          100.0
+        ],
+        "rotation": [
+          0.606408,
+          -0.352516,
+          -0.358203,
+          0.616192
+        ],
+        "tracked": false,
+        "size": [
+          115.0,
+          175.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 115000.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 512
+      },
+      {
+        "name": "Selector • trim",
+        "position": [
+          -277.0,
+          -51.0,
+          15.0
+        ],
+        "rotation": [
+          0.679125,
+          -0.207353,
+          -0.205616,
+          0.673436
+        ],
+        "tracked": false,
+        "size": [
+          72.0,
+          48.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 2500.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 1024
+      },
+      {
+        "name": "Portafilter • underlip",
+        "position": [
+          -2.9,
+          -37.950001,
+          -2.1
+        ],
+        "rotation": [
+          0.182021,
+          0.116803,
+          0.527285,
+          0.821703
+        ],
+        "tracked": false,
+        "size": [
+          4.4,
+          1.35
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 42.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 2048
+      },
+      {
+        "name": "Portafilter • kick",
+        "position": [
+          65.0,
+          -36.0,
+          -9.0
+        ],
+        "rotation": [
+          0.485071,
+          0.478092,
+          0.513987,
+          0.521489
+        ],
+        "tracked": false,
+        "size": [
+          10.0,
+          32.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 931.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 4096
+      },
+      {
+        "name": "Cabinet • dial bounce",
+        "position": [
+          -288.0,
+          -32.0,
+          2.0
+        ],
+        "rotation": [
+          0.567912,
+          -0.245745,
+          -0.311966,
+          0.720946
+        ],
+        "tracked": false,
+        "size": [
+          62.0,
+          128.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.877,
+          0.911,
+          1.0
+        ],
+        "watts": 103500.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": true,
+        "mask": 8192
+      },
+      {
+        "name": "Shoulder • glass edge",
+        "position": [
+          189.0,
+          -483.0,
+          115.0
+        ],
+        "rotation": [
+          0.54637,
+          0.098671,
+          0.14781,
+          0.818472
+        ],
+        "tracked": false,
+        "size": [
+          112.0,
+          64.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.952,
+          0.896,
+          1.0
+        ],
+        "watts": 97000.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": true,
+        "mask": 16384
+      },
+      {
+        "name": "Light from tile • selector",
+        "position": [
+          -217.0,
+          -337.0,
+          40.0
+        ],
+        "rotation": [
+          0.671664,
+          -0.021794,
+          -0.024017,
+          0.740146
+        ],
+        "tracked": false,
+        "size": [
+          105.0,
+          143.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.976,
+          0.92,
+          0.882
+        ],
+        "watts": 394000.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": true,
+        "mask": 32768
+      },
+      {
+        "name": "Appliance • ceiling reflection",
+        "position": [
+          -306.0,
+          -319.0,
+          138.0
+        ],
+        "rotation": [
+          0.517007,
+          -0.038925,
+          -0.064197,
+          0.852683
+        ],
+        "tracked": false,
+        "size": [
+          52.0,
+          127.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.961,
+          0.929,
+          1.0
+        ],
+        "watts": 234100.0,
+        "diffuse": true,
+        "glossy": true,
+        "linked": true,
+        "mask": 65536
+      },
+      {
+        "name": "Service • folded return",
+        "position": [
+          -475.0,
+          -421.0,
+          10.0
+        ],
+        "rotation": [
+          0.682522,
+          -0.1703,
+          -0.172068,
+          0.689605
+        ],
+        "tracked": false,
+        "size": [
+          24.0,
+          132.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.938,
+          0.889
+        ],
+        "watts": 2770.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 131072
+      },
+      {
+        "name": "Strip • back bar",
+        "position": [
+          -286.0,
+          -575.0,
+          -124.0
+        ],
+        "rotation": [
+          0.724315,
+          -0.129312,
+          -0.119025,
+          0.666693
+        ],
+        "tracked": false,
+        "size": [
+          108.0,
+          50.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.961,
+          0.744,
+          0.551
+        ],
+        "watts": 2570.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 262144
+      },
+      {
+        "name": "Drip tray • amber lip",
+        "position": [
+          -246.0,
+          -392.0,
+          352.0
+        ],
+        "rotation": [
+          0.32479,
+          -0.096745,
+          -0.26858,
+          0.901674
+        ],
+        "tracked": false,
+        "size": [
+          96.0,
+          228.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.811,
+          0.852,
+          1.0
+        ],
+        "watts": 5600.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 524288
+      },
+      {
+        "name": "Gauge • white glass",
+        "position": [
+          -314.0,
+          -766.0,
+          61.0
+        ],
+        "rotation": [
+          0.693342,
+          -0.197842,
+          -0.190132,
+          0.666322
+        ],
+        "tracked": false,
+        "size": [
+          152.0,
+          386.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.863,
+          0.911,
+          1.0
+        ],
+        "watts": 80600.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 1048576
+      },
+      {
+        "name": "Fastener • collector",
+        "position": [
+          -234.0,
+          -159.0,
+          89.0
+        ],
+        "rotation": [
+          0.576354,
+          -0.034458,
+          -0.048726,
+          0.815018
+        ],
+        "tracked": false,
+        "size": [
+          74.0,
+          96.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.976,
+          0.934
+        ],
+        "watts": 20330.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 2097152
+      },
+      {
+        "name": "Shroud • blue side",
+        "position": [
+          -393.0,
+          -625.0,
+          164.0
+        ],
+        "rotation": [
+          0.653369,
+          -0.127732,
+          -0.143168,
+          0.732322
+        ],
+        "tracked": false,
+        "size": [
+          161.0,
+          83.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.31,
+          0.632,
+          1.0
+        ],
+        "watts": 16120.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 4194304
+      },
+      {
+        "name": "Right lip • liquid glint",
+        "position": [
+          102.0,
+          -110.0,
+          -52.0
+        ],
+        "rotation": [
+          0.641569,
+          0.227353,
+          0.244701,
+          0.690522
+        ],
+        "tracked": false,
+        "size": [
+          18.0,
+          37.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.643,
+          0.226
+        ],
+        "watts": 2940.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 8388608
+      },
+      {
+        "name": "Counter • reflected tungsten",
+        "position": [
+          -139.0,
+          -158.0,
+          44.0
+        ],
+        "rotation": [
+          0.635215,
+          -0.006644,
+          -0.008077,
+          0.772265
+        ],
+        "tracked": false,
+        "size": [
+          83.0,
+          75.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          1.0,
+          0.87,
+          0.763
+        ],
+        "watts": 30600.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": true,
+        "mask": 16777216
+      },
+      {
+        "name": "Drain • underside of the shelf",
+        "position": [
+          -154.0,
+          78.0,
+          -152.0
+        ],
+        "rotation": [
+          0.145658,
+          -0.60081,
+          -0.763881,
+          0.185193
+        ],
+        "tracked": false,
+        "size": [
+          46.0,
+          13.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.833,
+          0.908,
+          1.0
+        ],
+        "watts": 1190.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 33554432
+      },
+      {
+        "name": "Reflection • slat edges",
+        "position": [
+          72.0,
+          79.0,
+          -122.0
+        ],
+        "rotation": [
+          0.101626,
+          -0.613878,
+          -0.772321,
+          0.127856
+        ],
+        "tracked": false,
+        "size": [
+          50.0,
+          14.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.96706,
+        "rgb": [
+          0.865,
+          0.883,
+          1.0
+        ],
+        "watts": 2290.0,
+        "diffuse": false,
+        "glossy": true,
+        "linked": true,
+        "mask": 67108864
+      },
+      {
+        "name": "Honey • porcelain",
+        "position": [
+          76.0,
+          78.0,
+          -79.0
+        ],
+        "rotation": [
+          0.143227,
+          0.545418,
+          0.798755,
+          0.209754
+        ],
+        "tracked": false,
+        "size": [
+          62.0,
+          26.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.356194,
+        "rgb": [
+          1.0,
+          0.566,
+          0.048
+        ],
+        "watts": 41700.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": true,
+        "mask": 134217728
+      },
+      {
+        "name": "Honey • paper",
+        "position": [
+          -11.0,
+          78.0,
+          -73.0
+        ],
+        "rotation": [
+          0.093077,
+          0.505783,
+          0.843462,
+          0.155219
+        ],
+        "tracked": false,
+        "size": [
+          64.0,
+          24.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.356194,
+        "rgb": [
+          1.0,
+          0.514,
+          0.047
+        ],
+        "watts": 10900.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": true,
+        "mask": 268435456
+      },
+      {
+        "name": "Honey • upper rim",
+        "position": [
+          11.0,
+          77.0,
+          -35.0
+        ],
+        "rotation": [
+          0.01529,
+          0.546499,
+          0.836993,
+          0.023417
+        ],
+        "tracked": false,
+        "size": [
+          133.0,
+          23.0
+        ],
+        "shape": "RECTANGLE",
+        "spread": 2.356194,
+        "rgb": [
+          1.0,
+          0.574,
+          0.095
+        ],
+        "watts": 49100.0,
+        "diffuse": true,
+        "glossy": false,
+        "linked": true,
+        "mask": 536870912
+      }
+    ]
+  },
+  "materials": {
+    "American walnut • hardwax board 00": {
+      "color": [
+        0.142167,
+        0.068728,
+        0.036661
+      ],
+      "roughness": 0.372834,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "American walnut • hardwax board 03": {
+      "color": [
+        0.182865,
+        0.090809,
+        0.048782
+      ],
+      "roughness": 0.370955,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "American walnut • hardwax board 01": {
+      "color": [
+        0.144217,
+        0.069088,
+        0.036674
+      ],
+      "roughness": 0.37101,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "American walnut • hardwax board 04": {
+      "color": [
+        0.14355,
+        0.070462,
+        0.037784
+      ],
+      "roughness": 0.373584,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "American walnut • hardwax board 02": {
+      "color": [
+        0.170753,
+        0.084328,
+        0.045237
+      ],
+      "roughness": 0.370234,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Recessed cement": {
+      "color": [
+        0.082,
+        0.071,
+        0.068
+      ],
+      "roughness": 0.79,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Fired glaze • bottle green.003": {
+      "color": [
+        0.004915,
+        0.011796,
+        0.013762
+      ],
+      "roughness": 0.278,
+      "metalness": 0.0,
+      "clearcoat": 0.43,
+      "clearcoatRoughness": 0.221,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Blow moulded PET • walls": {
+      "color": [
+        0.986,
+        0.994,
+        1.0
+      ],
+      "roughness": 0.084,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.565,
+      "transmission": 1.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Blue rinse • clear meniscus": {
+      "color": [
+        0.817,
+        0.947,
+        0.976
+      ],
+      "roughness": 0.059,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.335,
+      "transmission": 1.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Pickup • turquoise vinyl": {
+      "color": [
+        0.046,
+        0.174,
+        0.209
+      ],
+      "roughness": 0.305172,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.9,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Lever • unbleached nylon": {
+      "color": [
+        0.704,
+        0.685,
+        0.604
+      ],
+      "roughness": 0.315024,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.9,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Pump • cobalt ABS": {
+      "color": [
+        0.003,
+        0.039,
+        0.155
+      ],
+      "roughness": 0.305169,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.9,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Closure • cherry polypropylene": {
+      "color": [
+        0.37766,
+        0.003095,
+        0.001683
+      ],
+      "roughness": 0.290395,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.9,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Counter • charcoal elastomer": {
+      "color": [
+        0.009,
+        0.008,
+        0.011
+      ],
+      "roughness": 0.511838,
+      "metalness": 0.0,
+      "clearcoat": 0.04,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.46,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Powder coat • espresso brown": {
+      "color": [
+        0.007,
+        0.0037,
+        0.0046
+      ],
+      "roughness": 0.280561,
+      "metalness": 0.0,
+      "clearcoat": 0.37,
+      "clearcoatRoughness": 0.25,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.78,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Upper cover • black nickel": {
+      "color": [
+        0.072,
+        0.046,
+        0.038
+      ],
+      "roughness": 0.192,
+      "metalness": 0.76,
+      "clearcoat": 0.31,
+      "clearcoatRoughness": 0.15,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Nickel • hairline brushed": {
+      "color": [
+        0.552067,
+        0.522285,
+        0.492992
+      ],
+      "roughness": 0.16351,
+      "metalness": 0.96072,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Pale ash • service return": {
+      "color": [
+        0.127212,
+        0.093423,
+        0.052289
+      ],
+      "roughness": 0.371279,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Earthenware • service pot": {
+      "color": [
+        0.8,
+        0.706,
+        0.589
+      ],
+      "roughness": 0.185,
+      "metalness": 0.0,
+      "clearcoat": 0.307,
+      "clearcoatRoughness": 0.153,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Exposed brass": {
+      "color": [
+        0.45,
+        0.236,
+        0.071
+      ],
+      "roughness": 0.29,
+      "metalness": 0.91,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Black enamel • warm edge": {
+      "color": [
+        0.006,
+        0.005,
+        0.008
+      ],
+      "roughness": 0.28,
+      "metalness": 0.18,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Flange • nitrile": {
+      "color": [
+        0.002733,
+        0.002406,
+        0.00318
+      ],
+      "roughness": 0.569815,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.38,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Salvaged oak • checked end grain": {
+      "color": [
+        0.176476,
+        0.099445,
+        0.061158
+      ],
+      "roughness": 0.580004,
+      "metalness": 0.0,
+      "clearcoat": 0.016,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Deep checks • darkened end fibres": {
+      "color": [
+        0.1024,
+        0.029841,
+        0.007603
+      ],
+      "roughness": 0.83,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Oiled oak • beam": {
+      "color": [
+        0.180224,
+        0.07997,
+        0.029353
+      ],
+      "roughness": 0.373828,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Smoked honey oak • long grain": {
+      "color": [
+        0.126392,
+        0.066257,
+        0.021782
+      ],
+      "roughness": 0.373557,
+      "metalness": 0.0,
+      "clearcoat": 0.108,
+      "clearcoatRoughness": 0.38,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Drawer • ebonised pocket": {
+      "color": [
+        0.016,
+        0.008,
+        0.003
+      ],
+      "roughness": 0.64,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Pull • aged brass": {
+      "color": [
+        0.31,
+        0.145,
+        0.036
+      ],
+      "roughness": 0.33,
+      "metalness": 0.9,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Inox • spun satin": {
+      "color": [
+        0.49,
+        0.5,
+        0.517
+      ],
+      "roughness": 0.272959,
+      "metalness": 0.953941,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-28n",
+      "scale": 0.004167,
+      "orm": "finish-28r"
+    },
+    "AISI 304 • hand-polished | wash marks": {
+      "color": [
+        0.612,
+        0.622,
+        0.643
+      ],
+      "roughness": 0.083939,
+      "metalness": 0.988809,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Neoprene • gaskets": {
+      "color": [
+        0.009,
+        0.007,
+        0.009
+      ],
+      "roughness": 0.61,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Ferritic steel • anthracite enamel": {
+      "color": [
+        0.052,
+        0.053,
+        0.065
+      ],
+      "roughness": 0.230936,
+      "metalness": 0.993,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Inox • splashback | buffed": {
+      "color": [
+        0.586307,
+        0.61132,
+        0.666349
+      ],
+      "roughness": 0.030804,
+      "metalness": 0.924615,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Chromium • rolled bead": {
+      "color": [
+        0.74,
+        0.73,
+        0.71
+      ],
+      "roughness": 0.115,
+      "metalness": 1.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Inox • plinth | horizontal grain": {
+      "color": [
+        0.540254,
+        0.558263,
+        0.603284
+      ],
+      "roughness": 0.090257,
+      "metalness": 0.978894,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Blackened steel • drip reservoir": {
+      "color": [
+        0.023,
+        0.019,
+        0.017
+      ],
+      "roughness": 0.37,
+      "metalness": 0.91,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Polished steel • tray lip": {
+      "color": [
+        0.388714,
+        0.40089,
+        0.416262
+      ],
+      "roughness": 0.147461,
+      "metalness": 0.948662,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Inox • worked drain tank": {
+      "color": [
+        0.526,
+        0.498,
+        0.462
+      ],
+      "roughness": 0.176987,
+      "metalness": 0.948663,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-37n",
+      "scale": 0.004269,
+      "orm": "finish-37r"
+    },
+    "Cast • matte aluminium": {
+      "color": [
+        0.34488,
+        0.31395,
+        0.268755
+      ],
+      "roughness": 0.37,
+      "metalness": 0.5,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Triple plate • spiral polish": {
+      "color": [
+        0.604,
+        0.639,
+        0.694
+      ],
+      "roughness": 0.095918,
+      "metalness": 0.983609,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-39n",
+      "scale": 0.177265,
+      "orm": "finish-39r"
+    },
+    "Portafilter • polished nickel / 58 mm": {
+      "color": [
+        0.686,
+        0.699,
+        0.723
+      ],
+      "roughness": 0.156025,
+      "metalness": 0.98644,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.35,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-40n",
+      "scale": 0.015818,
+      "orm": "finish-40r"
+    },
+    "Exposed nickel • patinated": {
+      "color": [
+        0.48,
+        0.371,
+        0.247
+      ],
+      "roughness": 0.250101,
+      "metalness": 0.993,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Nickel • cross polished carrier": {
+      "color": [
+        0.657,
+        0.624,
+        0.574
+      ],
+      "roughness": 0.084605,
+      "metalness": 0.978252,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-42n",
+      "scale": 0.096322,
+      "orm": "finish-42r"
+    },
+    "Chromed boss • wiped across the flats": {
+      "color": [
+        0.447545,
+        0.458304,
+        0.494912
+      ],
+      "roughness": 0.195973,
+      "metalness": 0.946995,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-43n",
+      "scale": 0.177575,
+      "orm": "finish-43r"
+    },
+    "Pressed phenolic • thumb polish and micro-pits": {
+      "color": [
+        0.008282,
+        0.006127,
+        0.011037
+      ],
+      "roughness": 0.31473,
+      "metalness": 0.04,
+      "clearcoat": 0.065282,
+      "clearcoatRoughness": 0.265,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-44n",
+      "scale": 0.041202,
+      "orm": "finish-44r"
+    },
+    "Oxide-free • outlet swivel": {
+      "color": [
+        0.45353,
+        0.457622,
+        0.470976
+      ],
+      "roughness": 0.158706,
+      "metalness": 0.986441,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Chrome • worn spout shoulders": {
+      "color": [
+        0.519254,
+        0.432063,
+        0.33825
+      ],
+      "roughness": 0.23184,
+      "metalness": 0.935396,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-46n",
+      "scale": 0.180472,
+      "orm": "finish-46r",
+      "albedo": "finish-46c"
+    },
+    "Chrome • polished split spout": {
+      "color": [
+        0.665,
+        0.682,
+        0.704
+      ],
+      "roughness": 0.158688,
+      "metalness": 0.986447,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-47n",
+      "scale": 0.01613,
+      "orm": "finish-47r"
+    },
+    "Caffè • translucent coffee oils": {
+      "color": [
+        0.159841,
+        0.053563,
+        0.008374
+      ],
+      "roughness": 0.213,
+      "metalness": 0.03,
+      "clearcoat": 0.359,
+      "clearcoatRoughness": 0.139,
+      "ior": 1.46,
+      "transmission": 0.11,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Triple plate • spiral polish.001": {
+      "color": [
+        0.604,
+        0.639,
+        0.694
+      ],
+      "roughness": 0.095927,
+      "metalness": 0.983611,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-49n",
+      "scale": 0.183331,
+      "orm": "finish-49r"
+    },
+    "Nickel • cross polished carrier.001": {
+      "color": [
+        0.657,
+        0.624,
+        0.574
+      ],
+      "roughness": 0.084612,
+      "metalness": 0.978237,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-50n",
+      "scale": 0.095319,
+      "orm": "finish-50r"
+    },
+    "Chromed boss • wiped across the flats.001": {
+      "color": [
+        0.447545,
+        0.458304,
+        0.494912
+      ],
+      "roughness": 0.195955,
+      "metalness": 0.947001,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-51n",
+      "scale": 0.175293,
+      "orm": "finish-51r"
+    },
+    "Pressed phenolic • thumb polish and micro-pits.001": {
+      "color": [
+        0.008282,
+        0.006127,
+        0.011037
+      ],
+      "roughness": 0.314752,
+      "metalness": 0.04,
+      "clearcoat": 0.065283,
+      "clearcoatRoughness": 0.265,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-52n",
+      "scale": 0.04123,
+      "orm": "finish-52r"
+    },
+    "Chrome • worn spout shoulders.001": {
+      "color": [
+        0.519256,
+        0.432076,
+        0.33827
+      ],
+      "roughness": 0.231745,
+      "metalness": 0.935479,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.38,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-53n",
+      "scale": 0.179564,
+      "orm": "finish-53r",
+      "albedo": "finish-53c"
+    },
+    "Thermoset • blue-black": {
+      "color": [
+        0.005945,
+        0.008203,
+        0.015553
+      ],
+      "roughness": 0.249855,
+      "metalness": 0.07,
+      "clearcoat": 0.18,
+      "clearcoatRoughness": 0.19,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-54n",
+      "scale": 0.01623,
+      "orm": "finish-54r",
+      "albedo": "finish-54c"
+    },
+    "EE rocker • textured phenolic": {
+      "color": [
+        0.029223,
+        0.028696,
+        0.04165
+      ],
+      "roughness": 0.369428,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-55n",
+      "scale": 0.059066,
+      "orm": "finish-55r",
+      "albedo": "finish-55c"
+    },
+    "L287 • illuminated neon": {
+      "color": [
+        0.137,
+        0.0012,
+        0.0013
+      ],
+      "roughness": 0.238,
+      "metalness": 0.11,
+      "clearcoat": 0.37,
+      "clearcoatRoughness": 0.106,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        0.009,
+        0.0004
+      ],
+      "emissiveIntensity": 0.03604
+    },
+    "L287 • ruby polycarbonate": {
+      "color": [
+        0.137,
+        0.0012,
+        0.0013
+      ],
+      "roughness": 0.238,
+      "metalness": 0.11,
+      "clearcoat": 0.37,
+      "clearcoatRoughness": 0.106,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        0.004,
+        0.001
+      ],
+      "emissiveIntensity": 0.00612
+    },
+    "L288 • ruby pilot": {
+      "color": [
+        0.137,
+        0.0012,
+        0.0013
+      ],
+      "roughness": 0.238,
+      "metalness": 0.11,
+      "clearcoat": 0.37,
+      "clearcoatRoughness": 0.106,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        0.005,
+        0.001
+      ],
+      "emissiveIntensity": 0.11832
+    },
+    "Instrument face • off-white": {
+      "color": [
+        0.479664,
+        0.443088,
+        0.40266
+      ],
+      "roughness": 0.57,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Pressure graduation • vermilion": {
+      "color": [
+        0.573488,
+        0.059696,
+        0.046992
+      ],
+      "roughness": 0.42,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Instrument needle • blackened steel": {
+      "color": [
+        0.008,
+        0.007,
+        0.01
+      ],
+      "roughness": 0.24,
+      "metalness": 0.55,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Dial cover • polished mineral glass": {
+      "color": [
+        0.99,
+        0.99,
+        0.99
+      ],
+      "roughness": 0.035,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Washed collar • blued edge": {
+      "color": [
+        0.329037,
+        0.378141,
+        0.452578
+      ],
+      "roughness": 0.17347,
+      "metalness": 0.960718,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Porcelain valve insert": {
+      "color": [
+        0.979649,
+        0.898452,
+        0.748393
+      ],
+      "roughness": 0.315,
+      "metalness": 0.0,
+      "clearcoat": 0.34,
+      "clearcoatRoughness": 0.13,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Enamel • steam symbol": {
+      "color": [
+        0.783328,
+        0.679185,
+        0.547553
+      ],
+      "roughness": 0.25,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Steam guard • charcoal silicone": {
+      "color": [
+        0.011,
+        0.0095,
+        0.0125
+      ],
+      "roughness": 0.54,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.46,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Washed collar • blued edge.001": {
+      "color": [
+        0.329033,
+        0.378135,
+        0.452568
+      ],
+      "roughness": 0.17337,
+      "metalness": 0.960719,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • ribbed silicone": {
+      "color": [
+        0.026001,
+        0.024581,
+        0.036053
+      ],
+      "roughness": 0.336025,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.92,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-68n",
+      "scale": 0.059328,
+      "orm": "finish-68r"
+    },
+    "Scale • graphite ABS": {
+      "color": [
+        0.024534,
+        0.022389,
+        0.034044
+      ],
+      "roughness": 0.310977,
+      "metalness": 0.12,
+      "clearcoat": 0.11,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • smoked acrylic": {
+      "color": [
+        0.011,
+        0.006,
+        0.009
+      ],
+      "roughness": 0.158605,
+      "metalness": 0.12,
+      "clearcoat": 0.57,
+      "clearcoatRoughness": 0.18,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • amber LED": {
+      "color": [
+        0.069,
+        0.013,
+        0.003
+      ],
+      "roughness": 0.34,
+      "metalness": 0.12,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        0.154,
+        0.015
+      ],
+      "emissiveIntensity": 0.062
+    },
+    "Scale • semi-gloss silkscreen": {
+      "color": [
+        0.047,
+        0.043,
+        0.048
+      ],
+      "roughness": 0.29,
+      "metalness": 0.08,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • recessed silicone": {
+      "color": [
+        0.008013,
+        0.00694,
+        0.013544
+      ],
+      "roughness": 0.461274,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.52,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • burnished rib crowns": {
+      "color": [
+        0.054644,
+        0.050278,
+        0.058933
+      ],
+      "roughness": 0.198055,
+      "metalness": 0.0,
+      "clearcoat": 0.41,
+      "clearcoatRoughness": 0.105,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • orange slide": {
+      "color": [
+        0.853,
+        0.225,
+        0.009
+      ],
+      "roughness": 0.327,
+      "metalness": 0.04,
+      "clearcoat": 0.16,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Condensation • clear water": {
+      "color": [
+        0.94,
+        0.974,
+        0.995
+      ],
+      "roughness": 0.036,
+      "metalness": 0.0,
+      "clearcoat": 0.32,
+      "clearcoatRoughness": 0.052,
+      "ior": 1.333,
+      "transmission": 0.981,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Scale • dried espresso residue": {
+      "color": [
+        0.053869,
+        0.014602,
+        0.004322
+      ],
+      "roughness": 0.51,
+      "metalness": 0.0,
+      "clearcoat": 0.18,
+      "clearcoatRoughness": 0.26,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Porcelain • feldspathic white glaze": {
+      "color": [
+        0.755878,
+        0.740227,
+        0.712188
+      ],
+      "roughness": 0.133886,
+      "metalness": 0.0,
+      "clearcoat": 0.45,
+      "clearcoatRoughness": 0.087,
+      "ior": 1.51,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-78n",
+      "scale": 0.026632,
+      "orm": "finish-78r",
+      "albedo": "finish-78c"
+    },
+    "Porcelain • dry foot": {
+      "color": [
+        0.65,
+        0.593,
+        0.475
+      ],
+      "roughness": 0.62,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Porcelain • polished vitreous edge": {
+      "color": [
+        0.71,
+        0.673,
+        0.611
+      ],
+      "roughness": 0.099508,
+      "metalness": 0.0,
+      "clearcoat": 0.79,
+      "clearcoatRoughness": 0.054,
+      "ior": 1.585,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Porcelain • maker stamp": {
+      "color": [
+        0.115,
+        0.159,
+        0.135
+      ],
+      "roughness": 0.35,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Porcelain • warming cup": {
+      "color": [
+        0.87462,
+        0.858733,
+        0.844733
+      ],
+      "roughness": 0.133878,
+      "metalness": 0.0,
+      "clearcoat": 0.45,
+      "clearcoatRoughness": 0.087,
+      "ior": 1.51,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-82n",
+      "scale": 0.026682,
+      "orm": "finish-82r",
+      "albedo": "finish-82c"
+    },
+    "Single wall • ivory paper stock": {
+      "color": [
+        0.803019,
+        0.742983,
+        0.634184
+      ],
+      "roughness": 0.64,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-83n",
+      "scale": 0.147504,
+      "albedo": "finish-83c"
+    },
+    "Paper • heat seal": {
+      "color": [
+        0.746,
+        0.683,
+        0.595
+      ],
+      "roughness": 0.36,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Horse • weathered soy ink": {
+      "color": [
+        0.277948,
+        0.237058,
+        0.20027
+      ],
+      "roughness": 0.72,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "albedo": "finish-85c"
+    },
+    "Carbon • perimeter keyline": {
+      "color": [
+        0.012,
+        0.011,
+        0.016
+      ],
+      "roughness": 0.380323,
+      "metalness": 0.13,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.5,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Die-struck aluminium • exposed edges": {
+      "color": [
+        0.520277,
+        0.500277,
+        0.480277
+      ],
+      "roughness": 0.320202,
+      "metalness": 0.92,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.72,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Bead-blasted pewter • field": {
+      "color": [
+        0.156055,
+        0.178055,
+        0.231055
+      ],
+      "roughness": 0.450356,
+      "metalness": 0.52,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.72,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Firenze • vermilion vitreous enamel": {
+      "color": [
+        0.510236,
+        0.008903,
+        0.006408
+      ],
+      "roughness": 0.310179,
+      "metalness": 0.08,
+      "clearcoat": 0.26,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.62,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0,
+      "normal": "finish-89n",
+      "scale": 0.0053,
+      "orm": "finish-89r",
+      "albedo": "finish-89c"
+    },
+    "Black • vitreous switch plate": {
+      "color": [
+        0.007629,
+        0.006664,
+        0.010237
+      ],
+      "roughness": 0.234024,
+      "metalness": 0.13,
+      "clearcoat": 0.09,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.5,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Ivory • pad print": {
+      "color": [
+        0.87,
+        0.836,
+        0.752
+      ],
+      "roughness": 0.420303,
+      "metalness": 0.1,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.6,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Black phenolic • pebbled grip": {
+      "color": [
+        0.01298,
+        0.01287,
+        0.02
+      ],
+      "roughness": 0.430376,
+      "metalness": 0.03,
+      "clearcoat": 0.12,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.82,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Blued slotted cap screw": {
+      "color": [
+        0.075,
+        0.069,
+        0.071
+      ],
+      "roughness": 0.230132,
+      "metalness": 0.91,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.72,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Warm white • textured label stock": {
+      "color": [
+        0.71,
+        0.655,
+        0.55
+      ],
+      "roughness": 0.5403,
+      "metalness": 0.03,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.4,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Songwa • offset ink": {
+      "color": [
+        0.027,
+        0.02,
+        0.018
+      ],
+      "roughness": 0.540394,
+      "metalness": 0.05,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.24,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.46,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • under the cream": {
+      "color": [
+        0.048,
+        0.007,
+        0.0014
+      ],
+      "roughness": 0.179,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.347,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Hairline • flare": {
+      "color": [
+        0.613,
+        0.627,
+        0.647
+      ],
+      "roughness": 0.240242,
+      "metalness": 0.987,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0,
+      "coverage": "finish-97a",
+      "normal": "finish-97n",
+      "scale": 0.0877,
+      "orm": "finish-97r"
+    },
+    "Hairline • polished": {
+      "color": [
+        0.613,
+        0.627,
+        0.647
+      ],
+      "roughness": 0.270967,
+      "metalness": 0.987,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0,
+      "coverage": "finish-98a",
+      "normal": "finish-98n",
+      "scale": 0.086033,
+      "orm": "finish-98r"
+    },
+    "Hairline • brushed": {
+      "color": [
+        0.613,
+        0.627,
+        0.647
+      ],
+      "roughness": 0.298495,
+      "metalness": 0.987,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0,
+      "coverage": "finish-99a",
+      "normal": "finish-99n",
+      "scale": 0.086547,
+      "orm": "finish-99r"
+    },
+    "Hairline • trailing": {
+      "color": [
+        0.613,
+        0.627,
+        0.647
+      ],
+      "roughness": 0.28065,
+      "metalness": 0.987,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0,
+      "coverage": "finish-100a",
+      "normal": "finish-100n",
+      "scale": 0.086475,
+      "orm": "finish-100r"
+    },
+    "Hairline • worn rim": {
+      "color": [
+        0.613,
+        0.627,
+        0.647
+      ],
+      "roughness": 0.338246,
+      "metalness": 0.987,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0,
+      "coverage": "finish-101a",
+      "normal": "finish-101n",
+      "scale": 0.086763,
+      "orm": "finish-101r"
+    },
+    "Hairline • cut flank": {
+      "color": [
+        0.489,
+        0.472,
+        0.459
+      ],
+      "roughness": 0.267,
+      "metalness": 0.884,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Hairline • polished shoulder": {
+      "color": [
+        0.642,
+        0.661,
+        0.693
+      ],
+      "roughness": 0.143,
+      "metalness": 0.965,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Hairline • satin nickel": {
+      "color": [
+        0.38,
+        0.348,
+        0.305
+      ],
+      "roughness": 0.352,
+      "metalness": 0.867,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Caffè • thin amber glaze": {
+      "color": [
+        0.297,
+        0.108,
+        0.015
+      ],
+      "roughness": 0.176,
+      "metalness": 0.21,
+      "clearcoat": 0.322,
+      "clearcoatRoughness": 0.137,
+      "ior": 1.46,
+      "transmission": 0.31,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Brass • worn outlet edge": {
+      "color": [
+        0.592,
+        0.32,
+        0.083
+      ],
+      "roughness": 0.23,
+      "metalness": 0.91,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.18,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Fine scoring • raw bevel": {
+      "color": [
+        0.86,
+        0.838,
+        0.811
+      ],
+      "roughness": 0.234,
+      "metalness": 0.567,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Broken polish • narrow exposed edge": {
+      "color": [
+        0.613,
+        0.626,
+        0.653
+      ],
+      "roughness": 0.23,
+      "metalness": 0.58,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Shallow scuff • satin shoulder": {
+      "color": [
+        0.399,
+        0.421,
+        0.483
+      ],
+      "roughness": 0.41,
+      "metalness": 0.87,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Return • shadowed brushed steel": {
+      "color": [
+        0.269,
+        0.278,
+        0.317
+      ],
+      "roughness": 0.176874,
+      "metalness": 0.88377,
+      "clearcoat": 0.042,
+      "clearcoatRoughness": 0.28,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.27,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Rinse • polished wet steel": {
+      "color": [
+        0.344,
+        0.335,
+        0.32
+      ],
+      "roughness": 0.073,
+      "metalness": 0.974,
+      "clearcoat": 0.96,
+      "clearcoatRoughness": 0.041,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Contact • cold cut edge": {
+      "color": [
+        0.684,
+        0.669,
+        0.636
+      ],
+      "roughness": 0.271,
+      "metalness": 0.78,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.22,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Contact • rubbed nickel": {
+      "color": [
+        0.434,
+        0.445,
+        0.438
+      ],
+      "roughness": 0.332,
+      "metalness": 0.933,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.48,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Contact • exposed aluminium": {
+      "color": [
+        0.427,
+        0.401,
+        0.374
+      ],
+      "roughness": 0.446,
+      "metalness": 0.578,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Contact • old brushed edge": {
+      "color": [
+        0.163,
+        0.178,
+        0.199
+      ],
+      "roughness": 0.493,
+      "metalness": 0.765,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Rail • chalky cup rub": {
+      "color": [
+        0.419,
+        0.407,
+        0.383
+      ],
+      "roughness": 0.541,
+      "metalness": 0.477,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • viscous remnant": {
+      "color": [
+        0.066,
+        0.0142,
+        0.0028
+      ],
+      "roughness": 0.174,
+      "metalness": 0.0,
+      "clearcoat": 0.47,
+      "clearcoatRoughness": 0.078,
+      "ior": 1.39,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • caramel film": {
+      "color": [
+        0.130478,
+        0.037979,
+        0.006573
+      ],
+      "roughness": 0.353,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.279,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • roast fragments": {
+      "color": [
+        0.054768,
+        0.013184,
+        0.002178
+      ],
+      "roughness": 0.59,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • exposed husk": {
+      "color": [
+        0.154,
+        0.063,
+        0.016
+      ],
+      "roughness": 0.63,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Rinse • water bead": {
+      "color": [
+        0.964,
+        0.979,
+        0.985
+      ],
+      "roughness": 0.043,
+      "metalness": 0.0,
+      "clearcoat": 0.19,
+      "clearcoatRoughness": 0.072,
+      "ior": 1.333,
+      "transmission": 0.983,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Rinse • wet silicone": {
+      "color": [
+        0.011,
+        0.009,
+        0.012
+      ],
+      "roughness": 0.167,
+      "metalness": 0.0,
+      "clearcoat": 0.83,
+      "clearcoatRoughness": 0.074,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Contact • graphite rubber": {
+      "color": [
+        0.048,
+        0.045,
+        0.043
+      ],
+      "roughness": 0.42,
+      "metalness": 0.16,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 1,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    },
+    "Espresso • packed wet grounds": {
+      "color": [
+        0.024983,
+        0.009429,
+        0.005106
+      ],
+      "roughness": 0.583,
+      "metalness": 0.0,
+      "clearcoat": 0.0,
+      "clearcoatRoughness": 0.03,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "specularIntensity": 0.392,
+      "anisotropy": 0.0,
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissiveIntensity": 0.0
+    }
+  }
+}

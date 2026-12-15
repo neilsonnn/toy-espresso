@@ -1,4 +1,4 @@
-// Offline packer. One indexed mesh, material IDs at the vertices, no per-part draw calls.
+// Offline packer. One indexed mesh per surface and light receiver group.
 import { MeshoptEncoder as enc } from 'meshoptimizer/encoder'
 import { MeshoptSimplifier as opt } from 'meshoptimizer/simplifier'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ const buffers = []
 let offset = input.byteOffset
 let vertices = 0,
   triangles = 0
-for (const [name, count, size, mat, instances] of data) {
+for (const [name, count, size, , instances, mask] of data) {
   const mesh = new Float32Array(input.buffer, offset, count * 6)
   offset += mesh.byteLength
   const source = new Uint32Array(input.buffer, offset, size)
@@ -21,18 +21,21 @@ for (const [name, count, size, mat, instances] of data) {
   const small = /ink|graduation|print|vermilion|Horse|spout|Portafilter|silkscreen|Porcelain/.test(name)
   const back = /bottle|cherry|valve|wall|warm edge|spun satin|Pump|PET|cobalt|glaze • bottle/.test(name)
   const error = small ? 0.058 : back ? 0.34 : 0.14
-  const [ix] = opt.simplifyWithAttributes(
-    source,
-    mesh,
-    6,
-    normals,
-    3,
-    [0.113, 0.113, 0.113],
-    null,
-    3 * Math.floor(size * 0.033),
-    error,
-    ['ErrorAbsolute', 'Permissive', 'PreserveFolds'],
-  )
+  const wear = /Hairline|Fine scoring|Broken polish|Shallow scuff|Chromium • rolled bead/.test(name)
+  const [ix] = wear
+    ? [source]
+    : opt.simplifyWithAttributes(
+        source,
+        mesh,
+        6,
+        normals,
+        3,
+        [0.113, 0.113, 0.113],
+        null,
+        3 * Math.floor(size * 0.033),
+        error,
+        ['ErrorAbsolute', 'Permissive', 'PreserveFolds'],
+      )
   if (!ix.length) continue
   const [remap, n] = enc.reorderMesh(ix, true, true)
   const lo = [Infinity, Infinity, Infinity],
@@ -64,7 +67,7 @@ for (const [name, count, size, mat, instances] of data) {
   buffers.push({
     info: {
       name,
-      mat,
+      mask,
       instances: instances || undefined,
       lo,
       scale,

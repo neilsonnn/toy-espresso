@@ -6,30 +6,13 @@
     <meta name="theme-color" content="#171518" />
     <title>Espresso — Linea Classic EE</title>
     <link rel="icon" href="data:," />
-    <link
-      rel="preload"
-      as="image"
-      href="./phone.webp"
-      media="(aspect-ratio < 17/25)"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./portrait.webp"
-      media="(17/25 <= aspect-ratio <= 1/1)"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./wide.webp"
-      media="(aspect-ratio > 1/1)"
-      fetchpriority="high"
-    />
     <link rel="preload" href="./linea.mesh" as="fetch" crossorigin />
-    <link rel="preload" href="./shop.webp" as="image" crossorigin />
-    <link rel="preload" href="./steel.webp" as="image" crossorigin />
+    <link rel="preload" href="./pbr/studio.webp" as="fetch" crossorigin />
+    <link rel="preload" href="./oidn/rt_hdr_calb_cnrm.tza" as="fetch" crossorigin />
+    <link rel="preload" as="image" href="./pbr/front-normal.webp" crossorigin />
+    <link rel="preload" as="image" href="./pbr/front-orm.webp" crossorigin />
+    <link rel="preload" as="image" href="./pbr/splash-normal.webp" crossorigin />
+    <link rel="preload" as="image" href="./pbr/splash-orm.webp" crossorigin />
     <style>
       * {
         box-sizing: border-box;
@@ -43,10 +26,24 @@
           13px system-ui,
           sans-serif;
       }
+      #stage {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: calc(min(100vw, 80dvh) * var(--initial-size, 1));
+        aspect-ratio: 4 / 5;
+      }
+      @media (pointer: coarse) and (hover: none) {
+        #stage {
+          width: 100vw;
+          height: 100dvh;
+          aspect-ratio: auto;
+        }
+      }
       canvas,
       #opening,
       #opening img {
-        position: fixed;
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -112,22 +109,36 @@
         }
       }
     </style>
+    <script>
+      // Present the poster at the requested desktop size before Three loads.
+      const pct = Number(new URLSearchParams(location.search).get('viewport'))
+      if (pct >= 25 && pct <= 100)
+        document.documentElement.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
+    </script>
     <link rel="stylesheet" href="./src/interface.css" />
   </head>
   <body>
-    <canvas
-      aria-label="Interactive La Marzocco Linea Classic EE. Drag to turn, pinch or scroll to zoom."
-    ></canvas>
-    <picture id="opening">
-      <source media="(aspect-ratio < 17/25)" srcset="./phone.webp" />
-      <source media="(max-aspect-ratio: 1/1)" srcset="./portrait.webp" />
-      <img
-        src="./wide.webp"
-        alt="Espresso flowing from a polished chrome portafilter into two cups."
-        decoding="sync"
-        fetchpriority="high"
-      />
-    </picture>
+    <main id="stage">
+      <canvas
+        aria-label="Interactive La Marzocco Linea Classic EE. Drag to turn, pinch or scroll to zoom."
+      ></canvas>
+      <picture id="opening">
+        <source
+          media="(pointer: coarse) and (hover: none) and (aspect-ratio < 17/25)"
+          srcset="./phone.webp"
+        />
+        <source
+          media="(pointer: coarse) and (hover: none) and (orientation: landscape)"
+          srcset="./wide.webp"
+        />
+        <img
+          src="./portrait.webp"
+          alt="Espresso flowing from a polished chrome portafilter into two cups."
+          decoding="sync"
+          fetchpriority="high"
+        />
+      </picture>
+    </main>
     <div id="ui">
       <section id="panel" class="glass" aria-label="Render settings" hidden>
         <header>
@@ -137,6 +148,53 @@
           </div>
           <button id="reset">Reset</button>
         </header>
+        <div class="group">
+          <div id="sampleCount" aria-live="off">Building path tracer…</div>
+          <label id="viewportControl">
+            Viewport
+            <input type="range" id="viewport" min="25" max="100" step="5" aria-describedby="pixels" />
+            <output for="viewport">100%</output>
+          </label>
+          <div id="pixels"></div>
+          <label>OIDN denoiser<input id="denoise" type="checkbox" /></label>
+          <label
+            >Network<select id="network">
+              <option value="fast">Fast</option>
+              <option value="balanced">Balanced</option>
+            </select></label
+          >
+          <label
+            >Denoise mix<input id="strength" type="range" min="0" max="1" step=".01" /><output></output
+          ></label>
+          <label
+            >Samples per frame<select id="spp">
+              <option>1</option>
+              <option>2</option>
+              <option>4</option>
+              <option>8</option>
+            </select></label
+          >
+          <label
+            >Path bounces<select id="bounces">
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>6</option>
+              <option>8</option>
+              <option>12</option>
+            </select></label
+          >
+          <label
+            >Paused samples<select id="samples">
+              <option>8</option>
+              <option>16</option>
+              <option>32</option>
+              <option>64</option>
+              <option>128</option>
+              <option>256</option>
+            </select></label
+          >
+        </div>
         <div class="group">
           <label
             >Upscaling
@@ -158,7 +216,7 @@
               <option value="3">33%</option>
             </select>
           </label>
-          <label
+          <label id="limitControl"
             >Output limit
             <select id="megapixels">
               <option value="1">1 MP</option>
@@ -167,37 +225,30 @@
               <option value="8.3">8.3 MP</option>
             </select>
           </label>
-          <div id="pixels"></div>
           <label
             >Sharpness<input id="sharpness" type="range" min="0" max="1" step=".01" /><output></output
-          ></label>
-          <label title="pmndrs denoiser • FidelityFX temporal shadow reconstruction"
-            >FFX shadow denoiser<input id="denoise" type="checkbox"
-          /></label>
-          <label
-            >Shadow radius<input id="softness" type="range" min="0" max="5" step=".1" /><output></output
-          ></label>
-          <label
-            >Occlusion<input id="ao" type="range" min="0" max="1" step=".01" /><output></output
           ></label>
         </div>
         <details>
           <summary>Lighting &amp; finish</summary>
           <div class="group">
             <label
+              ><span>Flash width (mm)</span
+              ><input id="softness" type="range" min="10" max="120" step="1" /><output></output></label
+            ><label
               >Flash<input id="flash" type="range" min="0" max="2.5" step=".01" /><output></output
             ></label>
             <label
               >Environment<input id="ambient" type="range" min="0" max="3" step=".01" /><output></output
             ></label>
             <label
-              >Exposure<input id="exposure" type="range" min="-2" max="2" step=".05" /><output></output
+              >Exposure<input id="exposure" type="range" min="-4" max="2" step=".001" /><output></output
             ></label>
             <label
               >Steel wear<input id="wear" type="range" min="0" max="3" step=".01" /><output></output
             ></label>
             <label
-              >Film grain<input id="grain" type="range" min="0" max="1" step=".01" /><output></output
+              >Film grain<input id="grain" type="range" min="0" max="2" step=".01" /><output></output
             ></label>
             <label>Clay study<input id="clay" type="checkbox" /></label>
           </div>
@@ -210,7 +261,7 @@
         <footer>Drag to turn · Pinch or scroll to zoom · Double-click to reframe</footer>
       </section>
       <nav class="glass" aria-label="Camera controls">
-        <button id="play" aria-label="Pause" title="Pause or play (Space)">
+        <button id="play" aria-label="Play" title="Pause or play (Space)">
           <svg viewBox="0 0 20 20" fill="currentColor">
             <path id="pauseIcon" d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z" />
             <path id="playIcon" d="M5 3l11 7-11 7z" />

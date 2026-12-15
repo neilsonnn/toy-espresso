@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
-import { MeshBasicMaterial } from 'three/webgpu'
-import { extraction } from '../src/model.js'
+
+import { extraction, ggxAxes } from '../src/model.js'
 
 test('packed mesh contains valid indices, original surfaces and instanced tiles', async () => {
   await MeshoptDecoder.ready
@@ -39,7 +39,7 @@ test('the opening requires one small poster and a compressed machine', () => {
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     assert.ok(bytes.length < 60000)
   }
-  assert.ok(statSync('public/linea.mesh').size < 1800000)
+  assert.ok(statSync('public/linea.mesh').size < 3200000)
 })
 
 test('the handheld camera stays continuous through the loop seam', () => {
@@ -55,17 +55,38 @@ test('the handheld camera stays continuous through the loop seam', () => {
 })
 
 test('both jets and both crema surfaces move and meet at the loop seam', () => {
-  const pour = extraction(new MeshBasicMaterial())
+  const pour = extraction()
   const coords = (t) => {
     pour.update(t)
-    return pour.root.children.map((m) => m.geometry.attributes.position.array.slice())
+    pour.root.updateMatrixWorld(true)
+    return pour.root.children.map((m) => m.matrixWorld.toArray())
   }
   const start = coords(0),
     mid = coords(1.1),
     end = coords(Math.PI * 2)
   assert.equal(start.length, 4)
   for (const [i, mesh] of start.entries()) {
-    assert.ok(mesh.some((v, k) => Math.abs(v - mid[i][k]) > 0.01))
+    assert.ok(mesh.some((v, k) => Math.abs(v - mid[i][k]) > 0.0001))
     assert.ok(mesh.every((v, k) => Math.abs(v - end[i][k]) < 1e-5))
+  }
+})
+
+test('the calibrated light rig and finish maps match the shipped model', () => {
+  const { settings: s, materials } = JSON.parse(readFileSync('src/master.json'))
+  assert.deepEqual([s.samples, s.max_bounces, s.exposure, s.lights.length], [64, 8, -1.328, 116])
+  assert.equal(new Set(s.lights.filter((l) => l.linked).map((l) => l.mask)).size, 30)
+  const data = gunzipSync(readFileSync('public/linea.mesh'))
+  const meta = JSON.parse(data.toString('utf8', 4, 4 + data.readUInt32LE(0)))
+  assert.ok(meta.every((p) => materials[p.name] && Number.isInteger(p.mask)))
+  assert.ok(meta.some((p) => p.name.startsWith('Hairline') && materials[p.name].coverage))
+  for (const m of Object.values(materials)) {
+    for (const name of [m.orm, m.albedo, m.coverage, m.normal].filter(Boolean))
+      assert.ok(statSync('public/pbr/' + name + '.webp').size > 0)
+    if (m.anisotropy > 0) {
+      const { roughnessScale, anisotropy } = ggxAxes(m.roughness, m.anisotropy)
+      const b = (m.roughness * roughnessScale) ** 2,
+        t = b + (1 - b) * anisotropy ** 2
+      assert.ok(Math.abs(b * t - m.roughness ** 4) < 1e-6)
+    }
   }
 })

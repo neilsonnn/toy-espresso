@@ -1,170 +1,331 @@
+import master from './master.json' with { type: 'json' }
 import * as T from 'three/webgpu'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 
-// Surface classes in finish.wgsl. The coefficients in the file are linear.
-function parameters(name, [r, g, b, metal, rough]) {
-  let kind = 0
-  if (/oak|walnut|ash • service|grain • wood/i.test(name)) kind = 1
-  if (/AISI/.test(name)) kind = 2
-  if (/splashback/.test(name)) kind = 3
-  if (/plinth/.test(name)) kind = 4
-  if (/Porcelain|ivory paper|Earthenware/.test(name)) kind = 5
-  if (/PET|Blue rinse/.test(name)) [r, g, b, metal, rough] = [0.045, 0.062, 0.072, 0.65, 0.12]
-  if (/Firenze|L28/.test(name)) {
-    kind = 6
-    r = 0.68
-    g = 0.007
-    b = 0.003
-  }
-  if (/Horse/.test(name)) [r, g, b] = [0.47, 0.38, 0.31]
-  if (/Scale • amber/.test(name)) {
-    kind = 6
-    r = 0.29
-    g = 0.055
-    b = 0.002
-  }
-  if (/Pressed phenolic/.test(name)) {
-    kind = 7
-    rough = 0.28
-  }
-  if (/espresso residue|Caffè/.test(name)) kind = 8
-  if (/Fired glaze/.test(name)) [r, g, b] = [0.012, 0.011, 0.017]
-  return [
-    [r, g, b, metal],
-    [rough, kind],
-  ]
+// Retain each Blender material as its own surface, with UVs in the same
+// object-space basis as the Cycles bakes. Coordinates in the file are mm.
+const panels = {
+  front: [121, 95.6, 663, 119],
+  splash: [121, -65, 610, 199],
+  kick: [121, -205.95, 659, 63.1],
 }
 
-export async function loadModel() {
+export async function maps() {
+  const loader = new T.TextureLoader()
+  const keys = [
+    'oak',
+    'walnut',
+    'front-normal',
+    'front-orm',
+    'splash-normal',
+    'splash-orm',
+    'kick-normal',
+    'kick-orm',
+  ]
+  for (const p of Object.values(master.materials)) {
+    for (const key of [p.orm, p.albedo, p.normal, p.coverage]) if (key) keys.push(key)
+  }
+  const tex = Object.fromEntries(
+    await Promise.all(
+      keys.map(async (key) => {
+        const map = await loader.loadAsync('./pbr/' + key + '.webp')
+        map.name = key
+        map.wrapS = map.wrapT = T.RepeatWrapping
+        if (['oak', 'walnut'].includes(key) || key.endsWith('c')) map.colorSpace = T.SRGBColorSpace
+        return [key, map]
+      }),
+    ),
+  )
+  return tex
+}
+
+export async function environment() {
+  const img = await createImageBitmap(await (await fetch('./pbr/studio.webp')).blob(), {
+    colorSpaceConversion: 'none',
+  })
+  const w = img.width,
+    h = img.height
+  const ctx = new OffscreenCanvas(w, h).getContext('2d')
+  ctx.drawImage(img, 0, 0)
+  img.close()
+  const pixels = ctx.getImageData(0, 0, w, h).data
+  const data = new Uint16Array(w * h * 4)
+  const lut = Uint16Array.from({ length: 256 }, (_, i) =>
+    T.DataUtils.toHalfFloat((2 ** (i / 15) - 1) / 1024),
+  )
+  // Equirectangular radiance in linear half float, row zero at the south pole.
+  for (let y = 0; y < h; y++) {
+    let j = (h - 1 - y) * w * 4
+    for (let i = y * w * 4; i < (y + 1) * w * 4; i += 4, j += 4) {
+      data[j] = lut[pixels[i]]
+      data[j + 1] = lut[pixels[i + 1]]
+      data[j + 2] = lut[pixels[i + 2]]
+      data[j + 3] = 0x3c00
+    }
+  }
+  const map = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType)
+  map.mapping = T.EquirectangularReflectionMapping
+  map.colorSpace = T.LinearSRGBColorSpace
+  map.magFilter = map.minFilter = T.LinearFilter
+  map.needsUpdate = true
+  return map
+}
+
+// Cycles changes both axes of the GGX lobe. KHR_materials_anisotropy
+// widens just one. Match alphaT and alphaB at the measured mean roughness.
+export function ggxAxes(r, anisotropy) {
+  const aspect = Math.sqrt(1 - 0.9 * anisotropy)
+  const alphaB = r * r * aspect
+  const alphaT = (r * r) / aspect
+  return {
+    roughnessScale: Math.sqrt(aspect),
+    anisotropy: Math.sqrt(T.MathUtils.clamp((alphaT - alphaB) / (1 - alphaB), 0, 1)),
+  }
+}
+function physical(name, tex) {
+  const profile = master.materials[name]
+  if (!profile) throw Error('Missing Blender profile for ' + name)
+  const { color, emission, albedo, orm, normal, scale, coverage, ...values } = profile
+  const mat = new T.MeshPhysicalMaterial({
+    ...values,
+    name,
+    color: new T.Color(...color),
+    emissive: new T.Color(...emission),
+    side: T.DoubleSide,
+  })
+  const sheet = /AISI/.test(name)
+    ? 'front'
+    : /splashback/.test(name)
+      ? 'splash'
+      : /plinth/.test(name)
+        ? 'kick'
+        : null
+  if (sheet) {
+    mat.normalMap = tex[sheet + '-normal']
+    mat.normalScale.setScalar(0.5 / 3.8)
+    mat.roughnessMap = mat.metalnessMap = tex[sheet + '-orm']
+    mat.roughness = 1 / 2.65
+    mat.metalness = 1
+    mat.userData.panel = sheet
+  } else {
+    if (normal) {
+      mat.normalMap = tex[normal]
+      mat.normalScale.setScalar(scale)
+    }
+    if (orm) {
+      mat.roughnessMap = mat.metalnessMap = tex[orm]
+      mat.metalness = mat.roughness = 1
+    }
+    if (albedo) {
+      mat.map = tex[albedo]
+      mat.color.setScalar(1)
+    }
+  }
+  if (/oak|walnut|ash • service/i.test(name)) {
+    const oak = /oak/i.test(name)
+    mat.map = tex[oak ? 'oak' : 'walnut']
+    mat.color.setScalar(1)
+    mat.userData.wood = oak ? 'oak' : 'walnut'
+  }
+  if (coverage) {
+    mat.transparent = true
+    mat.alphaMap = tex[coverage]
+  }
+  if (profile.anisotropy > 0) {
+    const axes = ggxAxes(profile.roughness, profile.anisotropy)
+    mat.roughness *= axes.roughnessScale
+    mat.anisotropy = axes.anisotropy
+  }
+  // This surface uses a Fresnel mix with a transparent BSDF instead of the
+  // otherwise unconnected Principled node in controls.py.
+  if (/Dial cover/.test(name)) {
+    mat.ior = 1.49
+    mat.roughness = 0.058
+    mat.transmission = 1
+    mat.thickness = 0
+  }
+  mat.userData.scale = mat.normalScale.x
+  return mat
+}
+
+function project(geo, mat) {
+  const p = geo.attributes.position,
+    n = geo.attributes.normal
+  const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2)
+  const panel = panels[mat.userData.panel]
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i)
+    if (panel) uv.setXY(i, 0.5 + (x - panel[0]) / panel[2], 0.5 + (z - panel[1]) / panel[3])
+    else if (mat.userData.wood === 'walnut') uv.setXY(i, 0.5 + x / 960, 0.5 + y / 144)
+    else if (mat.userData.wood === 'oak') uv.setXY(i, 0.5 + (x + 126) / 150, 0.5 + (z + 321) / 57)
+    else if (Math.abs(n.getZ(i)) > 0.7) uv.setXY(i, x / 70.5, y / 70.5)
+    else uv.setXY(i, (x + y * 0.8) / 70.5, z / 70.5)
+  }
+  geo.setAttribute('uv', uv)
+}
+
+export async function loadModel(textures) {
   const response = await fetch('./linea.mesh')
-  if (!response.ok) throw Error('Unable to load machine geometry')
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  const [raw] = await Promise.all([new Response(stream).arrayBuffer(), MeshoptDecoder.ready])
+  if (!response.ok) throw Error('Cannot load the machine geometry')
+  const [raw, , tex] = await Promise.all([
+    new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
+    MeshoptDecoder.ready,
+    textures,
+  ])
   const length = new DataView(raw).getUint32(0, true)
   const parts = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, length)))
-  const tiles = parts.find((p) => p.instances)
-  const nv = parts.reduce((sum, p) => sum + p.n, 0)
-  const pos = new Float32Array(nv * 3),
-    norm = new Float32Array(nv * 3)
-  const albedo = new Float32Array(nv * 4),
-    finish = new Float32Array(nv * 2)
-  const index = new Uint32Array(parts.reduce((sum, p) => sum + p.count, 0))
-  let start = 4 + length,
-    base = 0,
-    offset = 0
-  const tileIndex = []
-  for (const { name, n, v, i, count, lo, scale, mat, instances } of parts) {
+  let at = 4 + length
+  const root = new T.Group()
+  for (const { name, n, v, i, count, lo, scale, instances, mask } of parts) {
     const packed = new Uint8Array(12 * n)
-    MeshoptDecoder.decodeVertexBuffer(packed, n, 12, new Uint8Array(raw, start, v))
-    start += v
-    MeshoptDecoder.decodeIndexBuffer(
-      new Uint8Array(index.buffer, offset * 4, count * 4),
-      count,
-      4,
-      new Uint8Array(raw, start, i),
-    )
-    start += i
+    MeshoptDecoder.decodeVertexBuffer(packed, n, 12, new Uint8Array(raw, at, v))
+    at += v
+    const index = new Uint32Array(count)
+    MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), count, 4, new Uint8Array(raw, at, i))
+    at += i
     const xyz = new Uint16Array(packed.buffer),
       dir = new Int16Array(packed.buffer)
-    const [color, params] = parameters(name, mat)
-    for (let j = 0; j < n; j++) {
+    const pos = new Float32Array(n * 3),
+      norm = new Float32Array(n * 3)
+    for (let j = 0; j < n; j++)
       for (let k = 0; k < 3; k++) {
-        pos[3 * (base + j) + k] = xyz[j * 6 + k] * scale[k] + lo[k]
-        norm[3 * (base + j) + k] = dir[j * 6 + 3 + k] / 1023
+        pos[3 * j + k] = xyz[j * 6 + k] * scale[k] + lo[k]
+        norm[3 * j + k] = dir[j * 6 + 3 + k] / 1023
       }
-      albedo.set(color, (base + j) * 4)
-      finish.set(params, (base + j) * 2)
-    }
-    for (let j = offset; j < offset + count; j++) index[j] += base
-    if (instances) tileIndex.push(...index.subarray(offset, offset + count))
-    else offset += count
-    base += n
+    const geo = new T.BufferGeometry()
+    geo.setIndex(new T.BufferAttribute(index, 1))
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3))
+    geo.setAttribute('normal', new T.BufferAttribute(norm, 3))
+    const material = physical(name, tex)
+    project(geo, material)
+    const mesh = instances
+      ? new T.InstancedMesh(geo, material, instances.length)
+      : new T.Mesh(geo, material)
+    if (instances) instances.forEach((m, i) => mesh.setMatrixAt(i, new T.Matrix4().fromArray(m)))
+    mesh.name = name
+    mesh.userData.receiver = mask
+    if (/Dial cover|Blow moulded PET|Blue rinse/.test(name)) mesh.visibleToShadowRays = false
+    root.add(mesh)
   }
-  const geometry = new T.BufferGeometry()
-  for (const [key, array, stride] of [
-    ['position', pos, 3],
-    ['normal', norm, 3],
-    ['surface', albedo, 4],
-    ['finish', finish, 2],
-  ]) {
-    geometry.setAttribute(key, new T.BufferAttribute(array, stride))
-  }
-  geometry.setIndex(new T.BufferAttribute(index.slice(0, offset), 1))
-  // The ceramic wall uses one copy of the bevels and all original transforms.
-  const tileGeometry = new T.BufferGeometry()
-  for (const [name, attribute] of Object.entries(geometry.attributes)) {
-    tileGeometry.setAttribute(name, attribute)
-  }
-  tileGeometry.setIndex(tileIndex)
-  return (material) => {
-    const wall = new T.InstancedMesh(tileGeometry, material, tiles.instances.length)
-    tiles.instances.forEach((matrix, i) => wall.setMatrixAt(i, new T.Matrix4().fromArray(matrix)))
-    return [new T.Mesh(geometry, material), wall]
-  }
+  return root
 }
 
-// Closed-form falling jets with a narrow neck and a rotating impact depression.
-// Both use the same periodic phase as the exported camera.
-export function extraction(material) {
-  const root = new T.Group()
-  const actions = []
-  function mesh(geo, kind, color) {
-    const n = geo.attributes.position.count
-    const alb = new Float32Array(n * 4),
-      params = new Float32Array(n * 2)
-    for (let i = 0; i < n; i++) {
-      alb.set([...color, 0], i * 4)
-      params.set([0.19, kind], i * 2)
-    }
-    geo.setAttribute('surface', new T.BufferAttribute(alb, 4))
-    geo.setAttribute('finish', new T.BufferAttribute(params, 2))
-    root.add(new T.Mesh(geo, material))
-    return geo.attributes.position
+function crema() {
+  const n = 512,
+    data = new Uint8Array(n * n * 4)
+  let state = 37245
+  const rand = () => ((state = (Math.imul(1664525, state) + 1013904223) | 0) >>> 0) / 4294967296
+  const grid = Float32Array.from({ length: 65536 }, rand)
+  function noise(x, y) {
+    const u = Math.floor(x),
+      v = Math.floor(y),
+      a = x - u,
+      b = y - v
+    const g = (i, j) => grid[(i & 255) + ((j & 255) << 8)]
+    return (
+      (1 - a) * ((1 - b) * g(u, v) + b * g(u, v + 1)) + a * ((1 - b) * g(u + 1, v) + b * g(u + 1, v + 1))
+    )
   }
+  for (let i = 0; i < n * n; i++) {
+    const x = (i % n) / n - 0.5,
+      y = Math.floor(i / n) / n - 0.5,
+      d = Math.hypot(x, y)
+    const a = 2.8 * Math.exp(-3 * d) + 0.18 * noise(x * 12, y * 12)
+    const u = x * Math.cos(a) + y * Math.sin(a),
+      v = y * Math.cos(a) - x * Math.sin(a)
+    let s = 0.52 * noise(u * 19, v * 13) + 0.3 * noise(u * 58, v * 53) + 0.18 * rand()
+    if (d > 0.47 || rand() > 0.993) s *= rand() * 0.86
+    data.set([52 + s * 158, 6 + s * s * 129, 1 + s * s * 45, 255], i * 4)
+  }
+  const tex = new T.DataTexture(data, n, n)
+  tex.magFilter = T.LinearFilter
+  tex.needsUpdate = true
+  return tex
+}
+
+// Dynamic rigid transforms preserve the static triangle acceleration structures.
+// Each jet tapers under gravity. Its base moves across the crema by a sub-mm shear.
+export function extraction(material) {
+  const root = new T.Group(),
+    actions = []
+  const coffee = new T.MeshPhysicalMaterial({
+    name: 'Espresso ribbons',
+    color: new T.Color(0.29, 0.069, 0.007),
+    roughness: 0.13,
+    ior: 1.34,
+    side: T.DoubleSide,
+  })
+  const foam = new T.MeshPhysicalMaterial({
+    name: 'Crema',
+    map: crema(),
+    roughness: 0.32,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.21,
+    side: T.DoubleSide,
+  })
   for (const [x, y, z, r, ox, hx, hy, s] of [
     [-46.8, -17.1, -82.35, 37.984, -27.007, -27.778, -14.366, -1],
     [24, -28, -94.35, 27.144, 16.993, 16.478, -14.225, 1],
   ]) {
-    const jet = new T.CylinderGeometry(1, 1, 1, 14, 42, true).rotateX(Math.PI / 2)
-    const p = mesh(jet, 9, [0.29, 0.079, 0.012])
-    const pool = new T.RingGeometry(0.001, r, 100, 36).translate(x, y, z)
-    const q = mesh(pool, 10, [0.58, 0.24, 0.061])
+    const jet = new T.CylinderGeometry(1, 1, 1, 16, 36, true).rotateX(Math.PI / 2)
+    const p = jet.attributes.position
+    for (let j = 0; j <= 36; j++) {
+      const t = j / 36,
+        rad = 0.69 + 1.05 * Math.exp(-20 * t) + 0.39 * Math.exp(-18 * (1 - t))
+      for (let k = 0; k <= 16; k++) {
+        const angle = (Math.PI * k) / 8
+        p.setXYZ(j * 17 + k, rad * Math.sin(angle), -rad * Math.cos(angle), (z + 63) * t)
+      }
+    }
+    jet.computeVertexNormals()
+    const stream = new T.Mesh(jet, material || coffee)
+    stream.matrixAutoUpdate = false
+    const pool = new T.RingGeometry(0.001, r, 96, 44)
+    const q = pool.attributes.position
+    for (let i = 0; i < q.count; i++) {
+      const X = q.getX(i),
+        Y = q.getY(i)
+      const d = Math.hypot(X + x - hx, Y + y - hy)
+      q.setZ(
+        i,
+        Math.exp(-d * 0.153) * (0.32 * Math.sin(d * 1.75) - 1.23 * Math.exp(-d * d * 0.7)) +
+          0.49 * Math.exp((Math.hypot(X, Y) - r) * 1.8),
+      )
+    }
+    pool.computeVertexNormals()
+    const cup = new T.Mesh(pool, material || foam)
+    cup.position.set(x, y, z)
+    stream.userData.receiver =
+      master.settings.lights.find((l) => l.name.startsWith('Inner lip'))?.mask ?? 0
+    root.add(stream, cup)
     actions.push((t) => {
-      const a = t + s
-      const dx = 0.32 * Math.sin(a * 6) + 0.12 * Math.cos(a * 11)
-      const dy = 0.13 * Math.cos(a * 7)
-      for (let j = 0; j <= 42; j++) {
-        const u = j / 42,
-          wave = a * 10 - u * 6
-        const rad =
-          (0.71 + 1.17 * Math.exp(-22 * u) + 0.4 * Math.exp(-17 * (1 - u))) *
-          (1 + 0.058 * Math.sin(wave))
-        const cx = ox + (hx - ox + dx) * u + 0.12 * u * Math.cos(wave)
-        const cy = -14.14 + (hy + 14.14 + dy) * u
-        for (let k = 0; k <= 14; k++) {
-          const angle = (2 * Math.PI * k) / 14
-          p.setXYZ(
-            j * 15 + k,
-            cx + Math.sin(angle) * rad,
-            cy - Math.cos(angle) * rad,
-            -64 + u * (z + 63),
-          )
-        }
-      }
-      for (let j = 0; j < q.count; j++) {
-        const X = q.getX(j),
-          Y = q.getY(j)
-        const d = Math.hypot(X - hx - dx, Y - hy - dy)
-        q.setZ(
-          j,
-          z +
-            Math.exp(-d * 0.153) * (0.41 * Math.sin(d * 1.75 - a * 12) - 1.5 * Math.exp(-d * d * 0.7)) +
-            0.48 * Math.exp((Math.hypot(X - x, Y - y) - r) * 1.8),
-        )
-      }
-      p.needsUpdate = q.needsUpdate = true
-      jet.computeVertexNormals()
-      pool.computeVertexNormals()
+      const a = t + s,
+        dx = 0.32 * Math.sin(a * 6) + 0.12 * Math.cos(a * 11),
+        dy = 0.13 * Math.cos(a * 7)
+      const radius = 1 + 0.052 * Math.sin(10 * a)
+      stream.matrix.set(
+        radius,
+        0,
+        (hx - ox + dx) / (z + 63),
+        ox,
+        0,
+        radius,
+        (hy + 14.14 + dy) / (z + 63),
+        -14.14,
+        0,
+        0,
+        1,
+        -64,
+        0,
+        0,
+        0,
+        1,
+      )
+      stream.matrixWorldNeedsUpdate = true
+      cup.rotation.z = 0.018 * Math.sin(a * 5)
+      cup.scale.z = 0.82 + 0.18 * Math.cos(12 * a)
     })
   }
   return {

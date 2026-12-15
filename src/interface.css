@@ -7,8 +7,9 @@
 #ui {
   position: fixed;
   bottom: max(22px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
   user-select: none;
 }
 .glass {
@@ -213,4 +214,32 @@ footer {
   button {
     padding: 0 9px;
   }
+}
+
+#sampleCount {
+  font-size: 11px;
+  color: #f8b99c;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0 6px;
+}
+
+#limitControl {
+  display: none;
+}
+@media (pointer: coarse) and (hover: none) {
+  #viewportControl {
+    display: none;
+  }
+  #limitControl {
+    display: flex;
+  }
+}
+body.side-panel #panel {
+  position: fixed;
+  left: auto;
+  right: 14px;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  max-height: calc(100dvh - 32px);
 }

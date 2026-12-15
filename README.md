@@ -1,40 +1,40 @@
 # Toy Espresso
 
-[![Flash orbit, first frame](public/wide.webp)](public/wide.webp)
+[![Linea Classic EE, first frame](public/portrait.webp)](public/portrait.webp)
 
-A La Marzocco Linea Classic EE in Three.js and WebGPU. The viewer opens on the four-second Blender camera move, with a flash attached to the camera. Two espresso streams fall into a ceramic demitasse and a paper cup.
+An interactive WebGPU path trace of the La Marzocco Linea Classic EE from the Crema Blender scene. The camera starts on the reference composition and accumulates 64 samples. Play follows the four-second Blender move with the flash attached to the camera. Drag to orbit, scroll or pinch to zoom, and double-click to reframe.
 
-## Run it
+## Run locally
 
-Use Node 22.12+ and a WebGPU-capable browser with hardware acceleration enabled. WebGPU requires localhost or HTTPS.
+Use Node 22.12 or newer and a hardware-accelerated WebGPU browser on localhost or HTTPS.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. For a static host, run `npm run build` and serve `dist/`. Asset URLs are relative, so a subdirectory works. The project includes all runtime assets. It needs no Blender installation, CDN, model download, server API or credentials.
+To serve the production build, run `npm run build` and `npm run preview`. A static host can serve the contents of `dist/` at any subdirectory.
 
-## Explore
+## Framing and speed
 
-- Drag to orbit, pinch or scroll to zoom, and double-click to restore the current framing. Select **Detail**, **Pour** or **Wide**. Pause with the transport button or Space. Reduced-motion preferences start paused.
-- Open the sliders for render and output resolution, FPS, reconstruction, shadows, occlusion, flash, environment, exposure, grain, wear, clay and orbit speed. Reset returns to the opening view and defaults.
-- To inspect temporal reconstruction, compare **Temporal** and **Bilinear** at 50% render scale. **Spatial** runs edge-adaptive upscaling on each frame. **Native** uses the selected output dimensions directly. The output limit caps display pixels independently of render scale.
-- To isolate shadow denoising, select Native, set a larger shadow radius, then toggle **FFX shadow denoiser** while watching the cup shadow. Disabling it removes the compute pass. The control affects the stochastic flash shadow, leaving the coffee, steel grain and printed markings intact.
+- **Desktop** keeps the original 4:5 photo framing. In Render settings, **Viewport** changes the size of the centered canvas from 25% to 100% of the largest frame that fits. Picking a size returns to native rendering with one output pixel per CSS pixel. The camera framing stays fixed. Append `?viewport=50` to open at half width and height, tracing one quarter as many pixels.
+- **Mobile** fills the page in either orientation. Touch devices with coarse pointers and no hover use an adjustable output limit. The desktop viewport setting has no effect here.
+- **Play** runs the orbit. Pause to accumulate clean detail at the current pose. Add `?play` to start moving after the poster fades.
+- **Samples per frame** controls the work submitted per update. **Paused samples** controls convergence. **Path bounces** sets the total depth. Lowering these settings can increase noise or remove reflections.
+- **Upscaling** is optional and independent of the canvas dimensions. Compare Temporal, Spatial, Bilinear and Native. The pixel readout shows the traced and displayed sizes when they differ. The temporal mode uses a depth and motion pass.
+- **OIDN** has fast and balanced networks, a mix slider and a raw comparison toggle. Lighting and finish controls include flash size and energy, environment intensity, exposure, bump strength, grain and a clay study.
 
-## How it works
+## Rendering
 
-The offline exporter reads evaluated meshes and split normals from the Crema Blender master. Geometry stays in millimetres with Z up. The engraved gauge, logo, cup artwork, drain slots and portafilter are geometry. Meshoptimizer simplifies each surface with an error budget, quantizes coordinates per batch, and compresses the indexed buffers. The 220 wall tiles share a single mesh. The camera interpolates 80 poses from the original 240-frame orbit and wraps back to the first one.
+[Three GPU Path Tracer](https://github.com/gkjohnson/three-gpu-pathtracer) traces the mesh in metres. The exporter keeps separate geometry for light receivers sharing one material and preserves the small scoring ribbons. The bundled maps sample Cycles materials in object space. The GGX conversion matches the two roughness axes at each finish's mean roughness. The display transform uses a 48³ LUT sampled from Blender's AgX Medium High Contrast look and custom curves.
 
-The renderer is a real-time raster port. WGSL evaluates the material response from linear base colour, metalness and roughness, a log-encoded shopfront panorama, curved scuffs, wipe residue and the flash. A second camera renders the cup reflections across the polished splashback. The two tapered jets, contact depressions and surface ripples deform on the same cycle as the orbit. The crema uses procedural swirl and bubble shading. The fill height stays constant so the loop closes.
+The source settings include 64 samples, eight bounces, two diffuse, five glossy, three transmission, eight transparent, direct and indirect clamps of 34 and 12, and −1.328 EV. The web image approximates the Blender material graphs, texture filtering, lens scatter and grain. The pour uses animated meshes and procedural crema.
 
-A Three.js render pass supplies colour, depth, world normals, motion vectors and jittered shadow visibility. [pmndrs/denoiser](https://github.com/pmndrs/denoiser) runs FidelityFX shadow reconstruction on the same GPU device. GTAO provides contact shading. [pmndrs/upscaler](https://github.com/pmndrs/upscaler) handles temporal and spatial upscale options before the print curve and grain. This pipeline uses no neural weights. The material and liquid approximations differ from Cycles and a physical liquid solver.
+The rig has 116 area lights, including 30 restricted to particular objects. The tracer estimates direct lighting by sampling one source at a bounce. It still scans the light list to compute weights and test for hits. The Vite adapter in `tools/cycles-lights.mjs` adds light linking and per-lobe controls to version 0.0.30. Check the adapter and auxiliary texture packing before upgrading the tracer.
 
-## Startup
+[pmndrs/denoiser](https://github.com/pmndrs/denoiser) filters accumulated HDR colour with albedo and normal guides on the same GPU. The Open Image Denoise weights under `public/oidn` come from [pmndrs/denoiser-weights](https://github.com/pmndrs/denoiser-weights/tree/models-v3) and include the Apache 2.0 license.
 
-The HTML preloads one matching WebP for wide, portrait or tall phone screens. The mesh and lighting assets load alongside the renderer. The app holds the opening camera pose until the GPU queue has finished the first live frames. It then crossfades over 195 ms, removes the poster and begins moving. Without WebGPU, the still remains visible with an explanation.
-
-Use the `espresso-live` and `espresso-fade-complete` performance marks to measure the handoff. Serve JavaScript and CSS with Brotli or gzip. The mesh payload is already gzip packed and is unpacked by the app. Serve it as binary data without labeling its internal encoding as HTTP Content-Encoding. Revalidate the unversioned public assets across releases.
+A responsive WebP of the opening frame appears while the geometry, textures and balanced model load. It fades after the first traced and filtered frames. The browser records `espresso-live` and `espresso-fade-complete` performance marks.
 
 ## Verification
 
@@ -42,22 +42,27 @@ Use the `espresso-live` and `espresso-fade-complete` performance marks to measur
 npm test
 npm run build
 npm run preview
-# In another terminal, with the preview listening on 4173
+# In a second terminal
 URL=http://127.0.0.1:4173/ npm run smoke
+npm run benchmark
 ```
 
-The smoke test uses Playwright Core with installed Chrome on macOS. Set `CHROME` to the executable path elsewhere. It checks the active GPU passes, settings, resize, camera views and a cold phone-sized viewport throttled to 10 Mbps with 65 ms latency. Screenshots go to the ignored `work/` folder.
+The Chrome tests use Playwright Core. Set `CHROME` to the browser executable if needed. The benchmark compares the full light rig with the 16 highest-power emitters and the flash alone. It keeps the environment, pose, four samples, eight-bounce limit and balanced OIDN fixed. Each reported median covers 20 completed frames after warmup, including the denoiser and display pass. This measures a fixed pose, excluding compilation and camera motion. Removing lights changes the image.
 
-## Regenerating the assets
+## Regenerating the scene
 
-The packed web scene is checked in. Only regeneration requires the separate original `Linea Classic EE - Crema.blend`, Blender 5.3, Python with NumPy and Pillow, and the WebP CLI.
+The web assets are checked in. Regeneration requires the original Crema file, Blender 5.3, Python with NumPy, OpenCV and Pillow, and cwebp.
 
 ```sh
-blender -b "/path/to/Linea Classic EE - Crema.blend" --python-exit-code 1 -P tools/export.py
+BLEND="/path/to/Linea Classic EE - Crema.blend"
+blender -b "$BLEND" --python-exit-code 1 -P tools/export.py
 npm run pack
-python3 tools/finish.py
-# With npm run dev on port 5173
+blender -b "$BLEND" --python-exit-code 1 -P tools/bake.py
+python3 tools/maps.py
+blender -b "$BLEND" --python-exit-code 1 -P tools/master.py
+python3 tools/profile.py
+# With npm run dev running
 node tools/capture.mjs
 ```
 
-The exporter writes transient geometry and radiance to `work/`. The poster capture uses the actual rendered first frame at three aspect ratios. Add `?still` to the viewer URL to inspect that pose.
+Temporary geometry and calibration passes are written to `work/`. The scripts leave the source Blender file unchanged.

@@ -15,15 +15,27 @@ tiles = []
 parts = {}
 stats = []
 materials = {}
+# Link each receiver to up to 32 lights. Keep meshes with the same
+# material but different receiver collections in separate draw records.
+receivers={}
+lamp_bits={}
+for light in scene.objects:
+    if light.type!='LIGHT' or light.hide_render or light.data.energy<=0 or light.data.type!='AREA':continue
+    col=light.light_linking.receiver_collection
+    if col:
+        bit=1<<len(lamp_bits)
+        assert bit < 2**32 and all(x.light_linking.link_state=='INCLUDE' for x in col.collection_objects)
+        lamp_bits[light.name]=bit
+        for ob in col.all_objects:receivers[ob.name]=receivers.get(ob.name,0)|bit
+(work/'links.json').write_text(json.dumps(lamp_bits))
 for obj in scene.objects:
     if obj.type not in {'MESH','CURVE','FONT','SURFACE'} or obj.hide_render or not obj.visible_camera:
         continue
     group = obj.users_collection[0].name.split()[0]
-    if group in ('01b','09e','13','13b','13c','13d'): continue
-    if group=='01c' and not obj.name.startswith(('Left return','Selector • folded foot')): continue
-    if group=='07e' and not obj.name.startswith(('Lip •','Oils')): continue
+    if group in ('13','13b','13c','13d'): continue
+    if group=='01b' and not obj.name.startswith('Curved scoring'):continue
+    if group=='01c' and not obj.name.startswith(('Left return','Selector • folded foot','Final buff')): continue
     if group=='08' and not obj.name.startswith('Brewed espresso'): continue
-    if obj.name.startswith(('Gauge crystal','Scale • water beading','Broken buff','Final buff')): continue
     o = obj.evaluated_get(deps)
     tile = obj.name.startswith("Subway • tile")
     if tile:
@@ -51,7 +63,7 @@ for obj in scene.objects:
     for key in np.unique(keys):
         mat = m.materials[key]
         name = mat.name
-        if name.startswith(('Dial cover','Condensation')): continue
+
         if name.startswith('Inox • splashback'):
             print('Mirror',pos.min(axis=0),pos.max(axis=0))
         p = next((n for n in mat.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
@@ -60,20 +72,20 @@ for obj in scene.objects:
         else:
             materials[name]=[*mat.diffuse_color[:3],mat.metallic,mat.roughness]
         ids=tris[keys==key].ravel()
-        parts.setdefault(name,[]).append(np.column_stack((pos[vertex[ids]],norm[ids])))
+        parts.setdefault((name,receivers.get(obj.name,0)),[]).append(np.column_stack((pos[vertex[ids]],norm[ids])))
     o.to_mesh_clear()
 print(sorted(stats,reverse=True)[:14])
 meta=[]
 with (work/'mesh.bin').open('wb') as buf:
-    for name,blocks in parts.items():
+    for (name,mask),blocks in parts.items():
         a = np.concatenate(blocks)
         a = np.rint(a * [128,128,128,2047,2047,2047]).astype('i')
         v,ix = np.unique(a,axis=0,return_inverse=True)
         (v/[128,128,128,2047,2047,2047]).astype('f').tofile(buf)
         ix.astype('I').tofile(buf)
-        meta.append([name,len(v),ix.size,materials[name],tiles if name.startswith('Fired glaze') else None])
+        meta.append([name,len(v),ix.size,materials[name],tiles if name.startswith('Fired glaze') else None,mask])
 (work/'mesh.json').write_text(json.dumps(meta,ensure_ascii=False))
-print('vertices',sum(v for _,v,_,_,_ in meta),'triangles',sum(n for _,_,n,_,_ in meta)//3)
+print('vertices',sum(v for _,v,_,_,_,_ in meta),'triangles',sum(n for _,_,n,_,_,_ in meta)//3)
 for name in ('Demitasse contents','Takeaway contents','On-camera • daylight flash'):
     print(name,bpy.data.objects[name].matrix_world.translation[:])
 def camera(c):
@@ -88,11 +100,3 @@ for frame in range(1,241,3):
     sequence.append(camera(scene.camera))
 scene.frame_set(1)
 (root/'src'/'orbit.json').write_text(json.dumps(sequence,separators=(',',':')))
-# Original, procedurally generated 4K environment compressed as log radiance.
-image = bpy.data.images['Shopfront • 4K high dynamic range']
-w,h=image.size
-raw=np.empty((h,w,4),'f')
-image.pixels.foreach_get(raw.ravel())
-rgb=raw[::-1,:,:3].reshape(512,4,1024,4,3).mean(axis=(1,3))
-q=np.minimum(255,np.rint(np.log2(1+np.maximum(rgb,0)*1024)*15)).astype('B')
-q.tofile(work/'shop.rgb')
