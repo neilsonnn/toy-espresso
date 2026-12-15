@@ -243,3 +243,50 @@ body.side-panel #panel {
   transform: translateY(-50%);
   max-height: calc(100dvh - 32px);
 }
+
+.radiance-frame {
+  pointer-events: none;
+}
+#rendererSwitch {
+  font-weight: 600;
+}
+.kit-options,
+#panel[data-kit] .three-options,
+#panel[data-kit] label:has(:is(#upscale, #ratio, #sharpness, #wear, #grain, #clay)),
+#panel[data-kit] .group:has(#upscale) {
+  display: none;
+}
+#panel[data-kit] .kit-options {
+  display: block;
+}
+@media (pointer: coarse) and (hover: none) {
+  #panel[data-kit] .group:has(#upscale) {
+    display: block;
+  }
+}
+#kitNotice:not(:empty) {
+  color: #ffc7aa;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 3px 0;
+}
+
+#rendererName:not(:empty) {
+  pointer-events: none;
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  background: #171518e6;
+  color: white;
+  padding: 8px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.kit-info {
+  color: var(--hint);
+  font-size: 11px;
+  margin-bottom: 6px;
+}

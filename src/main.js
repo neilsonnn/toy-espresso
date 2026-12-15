@@ -9,6 +9,10 @@ const params = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer: coarse) and (hover: none)')
 const defaults = {
   viewport: 100,
+  radiance: false,
+  radianceView: 'filter',
+  radianceSpp: 1,
+  refine: true,
   upscale: 'native',
   ratio: 1.5,
   sharpness: 0.66,
@@ -28,7 +32,7 @@ const defaults = {
   softness: 28,
   speed: 1,
 }
-const options = { ...defaults, viewport: initialScale(params) }
+const options = { ...defaults, viewport: initialScale(params), radiance: params.has('radiance') }
 const stage = $('stage')
 function layout() {
   const frame = frameSize(innerWidth, innerHeight, options.viewport, mobile.matches)
@@ -41,10 +45,12 @@ function layout() {
   document.body.classList.toggle('side-panel', !mobile.matches && innerWidth >= 1080)
   return frame
 }
-function saveSize() {
+function saveView() {
   const url = new URL(location.href)
   if (options.viewport === 100) url.searchParams.delete('viewport')
   else url.searchParams.set('viewport', options.viewport)
+  if (options.radiance) url.searchParams.set('radiance', '1')
+  else url.searchParams.delete('radiance')
   history.replaceState(history.state, '', url)
 }
 layout()
@@ -61,12 +67,27 @@ function fail(e) {
 
 async function main() {
   const gfx = await makeRenderer(canvas, options)
+  let kit,
+    resizeUntil = 0,
+    noteTimer
+  function notice(message, pending = false) {
+    clearTimeout(noteTimer)
+    $('rendererName').textContent = message
+    if (!pending) noteTimer = setTimeout(() => ($('rendererName').textContent = ''), 1600)
+  }
+  addEventListener('pagehide', (e) => {
+    if (!e.persisted) kit?.dispose()
+  })
   const cam = rig(gfx.camera, canvas)
   gfx.device.lost.then(() => fail(Error('GPU connection lost. Reload to reconnect.')))
   gfx.device.addEventListener('uncapturederror', (e) => fail(e.error))
   function resize() {
     const frame = layout()
     gfx.size(frame.width, frame.height, mobile.matches)
+    if (kit) {
+      kit.reset()
+      resizeUntil = performance.now() + 160
+    }
   }
   resize()
   mobile.addEventListener('change', () => {
@@ -86,6 +107,9 @@ async function main() {
       if (input.type === 'range')
         input.nextElementSibling.value = name === 'viewport' ? value + '%' : value.toFixed(2)
     }
+    $('panel').toggleAttribute('data-kit', options.radiance)
+    $('refine').disabled = options.radianceView !== 'filter'
+    $('samples').disabled = options.radiance && (options.radianceView !== 'filter' || !options.refine)
     $('network').disabled = $('strength').disabled = !options.denoise
     $('ratio').disabled = options.upscale === 'native'
     $('sharpness').disabled = ['native', 'bilinear'].includes(options.upscale)
@@ -98,13 +122,20 @@ async function main() {
       options[key] =
         input.type === 'checkbox'
           ? input.checked
-          : ['upscale', 'network'].includes(key)
+          : ['upscale', 'network', 'radianceView'].includes(key)
             ? input.value
             : Number(input.value)
       if (['upscale', 'ratio', 'spp'].includes(key)) gfx.configure()
+      if (key === 'radiance') {
+        $('kitNotice').textContent = ''
+        if (!options.radiance) kit?.hide()
+        notice(options.radiance ? 'Preparing Radiance…' : 'Three.js · Path tracer', options.radiance)
+        saveView()
+      }
+      if (options.radiance) kit?.reset()
       if (key === 'viewport') {
         options.upscale = 'native'
-        saveSize()
+        saveView()
       }
       if (key === 'megapixels' || key === 'viewport') resize()
       if (['clay', 'bounces', 'network', 'samples'].includes(key)) gfx.reset()
@@ -123,6 +154,7 @@ async function main() {
   function view(btn) {
     for (const el of document.querySelectorAll('[data-view]'))
       el.setAttribute('aria-pressed', String(btn === el))
+    kit?.reset()
     cam.select(btn.dataset.view)
     gfx.reset()
   }
@@ -132,13 +164,26 @@ async function main() {
     updateControls()
   }
   $('reset').onclick = () => {
+    kit?.hide()
+    notice('')
+    $('kitNotice').textContent = ''
     Object.assign(options, defaults)
-    saveSize()
+    saveView()
     resize()
     view(document.querySelector('[data-view=detail]'))
     updateControls()
   }
   addEventListener('keydown', (e) => {
+    if (
+      e.code === 'KeyR' &&
+      !e.repeat &&
+      !(e.altKey || e.ctrlKey || e.metaKey) &&
+      !e.target.matches('select,textarea,[contenteditable]')
+    ) {
+      e.preventDefault()
+      $('radiance').click()
+      return
+    }
     if (e.key === 'Escape') toggle(false)
     if (e.code === 'Space' && e.target === document.body) {
       e.preventDefault()
@@ -180,31 +225,73 @@ async function main() {
     if (failed) return
     const dt = Math.min(0.25, (now - last) * 0.001)
     last = now
-    if (live && (paused || !options.speed) && now > idleAt && gfx.active().samples >= options.samples) {
+    const done = options.radiance ? kit?.settled() : gfx.active().samples >= options.samples
+    if (live && (paused || !options.speed) && now > idleAt && done) {
       frames = 0
       fpsAt = now
-      $('fps').textContent = gfx.active().samples + ' spp'
+      $('fps').textContent = options.radiance ? 'Paused' : gfx.active().samples + ' spp'
       requestAnimationFrame(loop)
       return
     }
     if (!paused && live) clock = (clock + dt * options.speed * 0.25) % 1
     cam.update(clock, dt)
-    if (!(await gfx.draw(clock * Math.PI * 2))) {
-      requestAnimationFrame(loop)
-      return
+    let stats,
+      alternate = false
+    if (options.radiance) {
+      if (now < resizeUntil) {
+        requestAnimationFrame(loop)
+        return
+      }
+      if (!kit?.active()) $('kitNotice').textContent = 'Preparing Radiance…'
+      try {
+        if (!kit) kit = (await import('./radiance.js')).radianceRenderer(gfx, options, stage)
+        stats = await kit.draw(clock * Math.PI * 2)
+        if (!stats) {
+          requestAnimationFrame(loop)
+          return
+        }
+        if ($('kitNotice').textContent)
+          notice('Radiance · ' + $('radianceView').selectedOptions[0].textContent)
+        $('kitNotice').textContent = ''
+        alternate = true
+      } catch (error) {
+        console.warn('Radiance', error)
+        kit?.dispose()
+        kit = null
+        options.radiance = false
+        $('kitNotice').textContent = error.message || 'Radiance could not start. Using Three.js.'
+        notice('Radiance unavailable · Three.js active')
+        updateControls()
+        saveView()
+        wake()
+        requestAnimationFrame(loop)
+        return
+      }
+    } else {
+      if (!(await gfx.draw(clock * Math.PI * 2))) {
+        requestAnimationFrame(loop)
+        return
+      }
+      stats = gfx.active()
     }
-    const stats = gfx.active()
-    $('sampleCount').textContent =
-      'Path traced · ' +
-      stats.samples +
-      ' spp' +
-      (stats.denoiser ? ' · OIDN ' + options.network : ' · Raw')
+    if ($('panel').dataset.renderer !== (alternate ? 'radiance' : 'three')) {
+      fpsAt = performance.now()
+      frames = 0
+      $('fps').textContent = ''
+    }
+    $('panel').dataset.renderer = alternate ? 'radiance' : 'three'
+    $('sampleCount').textContent = alternate
+      ? 'Radiance · ' + stats.status
+      : 'Path traced · ' +
+        stats.samples +
+        ' spp' +
+        (stats.denoiser ? ' · OIDN ' + options.network : ' · Raw')
     $('panel').dataset.samples = stats.samples
     $('panel').dataset.renders = stats.renders
-    $('panel').dataset.dispatches = stats.dispatches
+    $('panel').dataset.dispatches = stats.dispatches ?? 0
     $('panel').dataset.denoiser = String(stats.denoiser)
-    $('panel').dataset.reconstruction = String(stats.upscaler)
-    if (!submitted && (gfx.ready() || now - fpsStart > 4500) && ++readyFrames >= 2) {
+    $('panel').dataset.reconstruction = String(!!stats.upscaler)
+    if (!submitted && (alternate || gfx.ready() || now - fpsStart > 4500) && ++readyFrames >= 2) {
       submitted = true
       // Keep the opening pose fixed through the last blended frame. Wait
       // for actual draws, not a network event or just shader compilation.
@@ -219,7 +306,9 @@ async function main() {
       frames = 0
       fpsAt = now
     }
-    const [w, h, x, y] = gfx.dimensions()
+    const [w, h, x, y] = alternate
+      ? [stats.width, stats.height, stats.width, stats.height]
+      : gfx.dimensions()
     const pixels = w + ' × ' + h
     $('pixels').textContent =
       w === x && h === y

@@ -24,6 +24,16 @@ To serve the production build, run `npm run build` and `npm run preview`. A stat
 - **Upscaling** is optional and independent of the canvas dimensions. Compare Temporal, Spatial, Bilinear and Native. The pixel readout shows the traced and displayed sizes when they differ. The temporal mode uses a depth and motion pass.
 - **OIDN** has fast and balanced networks, a mix slider and a raw comparison toggle. Lighting and finish controls include flash size and energy, environment intensity, exposure, bump strength, grain and a clay study.
 
+## Optional local Radiance renderer
+
+Press **R** or use **Render settings → Radiance tracer + denoiser**. The switch preserves the camera and playback position. **Filtered** uses Radiance’s learned reconstruction. **Compare** shows its raw samples on the left and filtered result on the right. **Raw** turns off its reconstruction. In Filtered mode, enable **Refine when still** for the kit’s progressive integration. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
+
+Add `?radiance=1` to start directly in Radiance or `?radiance=1&viewport=50&play` to try the orbit in a smaller desktop frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
+
+The optional script and learned weights stay outside the repository and production build. The local Vite dev and preview servers read `../.espresso-radiance/radiance-kit/radiance.js` or the file named by `RADIANCE_KIT`. With the server running, use `node tools/check-radiance.mjs` to exercise both directions of the switch in Chrome.
+
+Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The kit has a different display transform and simpler material inputs. Three.js retains the full texture maps, object-linked lighting and AgX look.
+
 ## Rendering
 
 [Three GPU Path Tracer](https://github.com/gkjohnson/three-gpu-pathtracer) traces the mesh in metres. The exporter keeps separate geometry for light receivers sharing one material and preserves the small scoring ribbons. The bundled maps sample Cycles materials in object space. The GGX conversion matches the two roughness axes at each finish's mean roughness. The display transform uses a 48³ LUT sampled from Blender's AgX Medium High Contrast look and custom curves.

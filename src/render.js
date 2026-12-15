@@ -127,12 +127,16 @@ export async function makeRenderer(canvas, options) {
     camera.updateProjectionMatrix()
     configure()
   }
-  function resolution() {
+  function outputSize() {
     const d = fullPage
       ? Math.min(devicePixelRatio, 2, Math.sqrt((options.megapixels * 1e6) / (width * height)))
       : 1
     const w = Math.max(6, Math.round(width * d)),
       h = Math.max(6, Math.round(height * d))
+    return [w, h]
+  }
+  function resolution() {
+    const [w, h] = outputSize()
     const ratio = options.upscale === 'native' ? 1 : options.ratio
     renderer.setSize(w, h, false)
     pt.renderScale = 1 / ratio
@@ -227,6 +231,10 @@ export async function makeRenderer(canvas, options) {
   }
   return {
     camera,
+    outputSize,
+    // A second renderer can read the same model, poses and light transforms
+    // without running a Three path trace or sharing its reconstruction history.
+    world: { originals, lens, scene, env, pour, aim },
     draw,
     size,
     reset,

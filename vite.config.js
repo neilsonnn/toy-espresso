@@ -1,8 +1,9 @@
+import { localKit } from './tools/local-kit.mjs'
 import { cyclesLights } from './tools/cycles-lights.mjs'
 import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
-  plugins: [cyclesLights()],
+  plugins: [cyclesLights(), localKit()],
   optimizeDeps: {
     include: ['three', 'three/webgpu', 'three/tsl', 'three-mesh-bvh', 'three-mesh-bvh/webgpu'],
     exclude: ['three-gpu-pathtracer', 'three-gpu-pathtracer/webgpu'],
