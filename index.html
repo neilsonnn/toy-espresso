@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#171518" />
+    <title>Espresso — Linea Classic EE</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      as="image"
+      href="./phone.webp"
+      media="(aspect-ratio < 17/25)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./portrait.webp"
+      media="(17/25 <= aspect-ratio <= 1/1)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./wide.webp"
+      media="(aspect-ratio > 1/1)"
+      fetchpriority="high"
+    />
+    <link rel="preload" href="./linea.mesh" as="fetch" crossorigin />
+    <link rel="preload" href="./shop.webp" as="image" crossorigin />
+    <link rel="preload" href="./steel.webp" as="image" crossorigin />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #171518;
+        color: white;
+        overflow: hidden;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      canvas,
+      #opening,
+      #opening img {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      canvas {
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #opening {
+        pointer-events: none;
+        transition: opacity 195ms ease-out;
+      }
+      #opening::after {
+        content: '';
+        position: absolute;
+        bottom: 5.5%;
+        left: calc(50% - 48px);
+        width: 96px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #fff4 30%, #fff 50%, #fff4 70%) 100% 0/300%;
+        animation: progress 1.4s ease-in-out infinite;
+      }
+      @keyframes progress {
+        to {
+          background-position: 0 0;
+        }
+      }
+      [data-ready] #opening {
+        opacity: 0;
+      }
+      [data-failed] #opening::after {
+        display: none;
+      }
+      body:not([data-ready]) #ui {
+        visibility: hidden;
+      }
+      #error {
+        position: fixed;
+        left: 50%;
+        bottom: 10%;
+        transform: translateX(-50%);
+        background: #171518ef;
+        padding: 16px 22px;
+        border-radius: 14px;
+        max-width: 94%;
+        width: max-content;
+        line-height: 1.5;
+      }
+      #error:empty {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #opening {
+          transition-duration: 0s;
+        }
+        #opening::after {
+          animation: none;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="./src/interface.css" />
+  </head>
+  <body>
+    <canvas
+      aria-label="Interactive La Marzocco Linea Classic EE. Drag to turn, pinch or scroll to zoom."
+    ></canvas>
+    <picture id="opening">
+      <source media="(aspect-ratio < 17/25)" srcset="./phone.webp" />
+      <source media="(max-aspect-ratio: 1/1)" srcset="./portrait.webp" />
+      <img
+        src="./wide.webp"
+        alt="Espresso flowing from a polished chrome portafilter into two cups."
+        decoding="sync"
+        fetchpriority="high"
+      />
+    </picture>
+    <div id="ui">
+      <section id="panel" class="glass" aria-label="Render settings" hidden>
+        <header>
+          <div>
+            <h1>Linea Classic EE</h1>
+            <span class="status">WebGPU <span id="fps"></span></span>
+          </div>
+          <button id="reset">Reset</button>
+        </header>
+        <div class="group">
+          <label
+            >Upscaling
+            <select id="upscale">
+              <option value="temporal">Temporal</option>
+              <option value="spatial">Spatial</option>
+              <option value="bilinear">Bilinear</option>
+              <option value="native">Native</option>
+            </select>
+          </label>
+          <label
+            >Render scale
+            <select id="ratio">
+              <option value="1">100%</option>
+              <option value="1.25">80%</option>
+              <option value="1.5">67%</option>
+              <option value="1.7">59%</option>
+              <option value="2">50%</option>
+              <option value="3">33%</option>
+            </select>
+          </label>
+          <label
+            >Output limit
+            <select id="megapixels">
+              <option value="1">1 MP</option>
+              <option value="2.56">2.56 MP</option>
+              <option value="4.2">4.2 MP</option>
+              <option value="8.3">8.3 MP</option>
+            </select>
+          </label>
+          <div id="pixels"></div>
+          <label
+            >Sharpness<input id="sharpness" type="range" min="0" max="1" step=".01" /><output></output
+          ></label>
+          <label title="pmndrs denoiser • FidelityFX temporal shadow reconstruction"
+            >FFX shadow denoiser<input id="denoise" type="checkbox"
+          /></label>
+          <label
+            >Shadow radius<input id="softness" type="range" min="0" max="5" step=".1" /><output></output
+          ></label>
+          <label
+            >Occlusion<input id="ao" type="range" min="0" max="1" step=".01" /><output></output
+          ></label>
+        </div>
+        <details>
+          <summary>Lighting &amp; finish</summary>
+          <div class="group">
+            <label
+              >Flash<input id="flash" type="range" min="0" max="2.5" step=".01" /><output></output
+            ></label>
+            <label
+              >Environment<input id="ambient" type="range" min="0" max="3" step=".01" /><output></output
+            ></label>
+            <label
+              >Exposure<input id="exposure" type="range" min="-2" max="2" step=".05" /><output></output
+            ></label>
+            <label
+              >Steel wear<input id="wear" type="range" min="0" max="3" step=".01" /><output></output
+            ></label>
+            <label
+              >Film grain<input id="grain" type="range" min="0" max="1" step=".01" /><output></output
+            ></label>
+            <label>Clay study<input id="clay" type="checkbox" /></label>
+          </div>
+        </details>
+        <div class="group">
+          <label
+            >Orbit speed<input id="speed" type="range" min="0" max="2" step=".05" /><output></output
+          ></label>
+        </div>
+        <footer>Drag to turn · Pinch or scroll to zoom · Double-click to reframe</footer>
+      </section>
+      <nav class="glass" aria-label="Camera controls">
+        <button id="play" aria-label="Pause" title="Pause or play (Space)">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path id="pauseIcon" d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z" />
+            <path id="playIcon" d="M5 3l11 7-11 7z" />
+          </svg>
+        </button>
+        <div id="views">
+          <button data-view="detail" aria-pressed="true">Detail</button>
+          <button data-view="pour" aria-pressed="false">Pour</button>
+          <button data-view="whole" aria-pressed="false">Wide</button>
+        </div>
+        <button
+          id="settings"
+          aria-label="Render settings"
+          title="Render settings"
+          aria-expanded="false"
+          aria-controls="panel"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            stroke-width="1.55"
+            fill="none"
+            stroke-linecap="round"
+          >
+            <path d="M2 6h4m4 0h8M2 14h9m4 0h3" />
+            <circle cx="8" cy="6" r="2" />
+            <circle cx="13" cy="14" r="2" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+    <div id="error" role="alert"></div>
+    <noscript>Enable JavaScript to explore the interactive model.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
