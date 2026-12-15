@@ -29,15 +29,15 @@ The split circle in the bottom right compares raw and denoised output. The gear 
 - **Denoiser** or **D** toggles the current renderer’s filter. **Compare** shows the same frame raw on the left and filtered on the right. Turning denoising off exits the split view. Both renderers share these settings.
 - **OIDN** has fast and balanced networks and a mix slider. Lighting and finish controls include flash size and energy, environment intensity, exposure, bump strength, grain and a clay study.
 
-## Optional local Radiance renderer
+## Radiance renderer
 
 Press **R** or use **Render settings → Radiance renderer**. The switch preserves the camera, playback position and denoiser settings. Radiance uses its own learned reconstruction. Enable **Refine when still** for progressive integration when denoising the full frame. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
 
-On localhost, the viewer starts in Radiance when the kit is installed. Other builds use Three.js and OIDN by default. Add `?radiance=0` to start in Three.js, or `?viewport=50` for a smaller moving frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
+Radiance is the default in development and on the published site. Add `?radiance=0` to start in Three.js and OIDN, or `?viewport=50` for a smaller moving frame. Resizing rebuilds the renderer at the new resolution. If Radiance fails to start, the viewer falls back to Three.js.
 
-The optional script and learned weights stay outside the repository and production build. The local Vite dev and preview servers read `../.espresso-radiance/radiance-kit/radiance.js` or the file named by `RADIANCE_KIT`. With the server running, use `node tools/check-radiance.mjs` to exercise both directions of the switch in Chrome.
+The [Radiance source](radiance/) includes the WebGPU tracer, WGSL shaders, reconstruction network and trained weights from kit 3adeb4ec. The build checks the model hash and packages these into one `radiance.js` beside the page. The same bundle runs on a static host under any subdirectory. With `npm run preview` running, use `node tools/check-radiance.mjs` to test both renderers.
 
-Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The local adapter extends the kit’s material lookup with a small WGSL sampler. Both renderers share the oak and walnut WebP images and the procedural crema texture. The shader samples the same images for primary visibility and reflected rays. The original kit on disk is unchanged. The kit has a different display transform and simpler material inputs for other surfaces. Three.js retains the full texture maps, object-linked lighting and AgX look.
+Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The material lookup includes a WGSL sampler for the espresso scene. Both renderers share the oak and walnut WebP images and the procedural crema texture. The shader samples the same images for primary visibility and reflected rays. The kit has a different display transform and simpler material inputs for other surfaces. Three.js retains the full texture maps, object-linked lighting and AgX look.
 
 ## Rendering
 
@@ -47,7 +47,7 @@ The source settings include 64 samples, eight bounces, two diffuse, five glossy,
 
 The rig has 116 area lights, including 30 restricted to particular objects. The tracer estimates direct lighting by sampling one source at a bounce. It still scans the light list to compute weights and test for hits. The Vite adapter in `tools/cycles-lights.mjs` adds light linking and per-lobe controls to version 0.0.30. Check the adapter and auxiliary texture packing before upgrading the tracer.
 
-[pmndrs/denoiser](https://github.com/pmndrs/denoiser) filters accumulated HDR colour with albedo and normal guides on the same GPU. The Open Image Denoise weights under `public/oidn` come from [pmndrs/denoiser-weights](https://github.com/pmndrs/denoiser-weights/tree/models-v3) and include the Apache 2.0 license.
+[pmndrs/denoiser](https://github.com/pmndrs/denoiser) filters accumulated HDR colour with albedo and normal guides on the same GPU. The Three.js fallback loads the selected [Open Image Denoise model](https://github.com/pmndrs/denoiser-weights/tree/models-v3) from the library’s default jsDelivr URL. Radiance includes its own weights in the local bundle and makes no model requests.
 
 The viewer preloads one matching WebP for the starting renderer and screen shape. A white 1px line fills along the bottom of the screen and completes when the renderer submits its first frames. The poster fades into the live scene over 250 ms. The browser records `espresso-live` and `espresso-fade-complete` performance marks.
 
@@ -77,7 +77,7 @@ python3 tools/maps.py
 blender -b "$BLEND" --python-exit-code 1 -P tools/master.py
 python3 tools/profile.py
 # With npm run dev running
-node tools/capture.mjs           # local Radiance kit
+node tools/capture.mjs           # Radiance
 node tools/capture.mjs --three   # Three.js and OIDN
 ```
 

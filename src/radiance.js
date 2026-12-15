@@ -12,7 +12,7 @@ async function kit() {
       tag.onerror = () => {
         loading = null
         tag.remove()
-        reject(Error('Radiance is unavailable. Start the local server with the kit installed.'))
+        reject(Error('Radiance could not load. Using Three.js.'))
       }
       document.head.appendChild(tag)
     })

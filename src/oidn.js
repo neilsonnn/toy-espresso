@@ -62,7 +62,7 @@ export function createFilter(renderer) {
         precision: 'fp16',
         quality,
         device,
-        runtime: new WgslRuntime({ device, tzaUrl: './oidn' }),
+        runtime: new WgslRuntime({ device }),
         maxRunPixels: 1024 * 1024,
         batch: 1,
       })

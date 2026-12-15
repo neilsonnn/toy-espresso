@@ -12,7 +12,7 @@ const defaults = {
   orbit: true,
   view: 'detail',
   viewport: 100,
-  radiance: document.documentElement.dataset.defaultRenderer === 'radiance',
+  radiance: true,
   compare: false,
   radianceSpp: 1,
   refine: true,
@@ -153,7 +153,7 @@ async function main() {
     if (!open || syncGui || guiLoading) return
     guiLoading = import('./settings.js')
       .then(({ settings }) => {
-        syncGui = settings($('gui'), options, { localKit: defaults.radiance, mobile, change, reset })
+        syncGui = settings($('gui'), options, { mobile, change, reset })
         syncGui()
       })
       .catch((error) => {
@@ -184,7 +184,7 @@ async function main() {
         e.target.matches('select,textarea,input:not([type=checkbox]),[contenteditable]')
       )
         return
-      if (e.code === 'KeyR' && defaults.radiance) flip('radiance')
+      if (e.code === 'KeyR') flip('radiance')
       else if (e.code === 'KeyD') flip('denoise')
       else if (e.code === 'Space' && e.target === document.body) flip('play')
       else return

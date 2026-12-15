@@ -10,11 +10,7 @@
       // Make the renderer and poster choice together, before fetching the scene.
       const root = document.documentElement
       const params = new URLSearchParams(location.search)
-      const installed =
-        ['127.0.0.1', 'localhost'].includes(location.hostname) &&
-        !!document.querySelector('meta[name="espresso-local-kit"]')
-      const useKit = installed && params.get('radiance') !== '0'
-      root.dataset.defaultRenderer = installed ? 'radiance' : 'three'
+      const useKit = params.get('radiance') !== '0'
       root.dataset.openingRenderer = useKit ? 'radiance' : 'three'
       const posterSource = () => {
         const aspect = innerWidth / innerHeight
@@ -29,7 +25,12 @@
       }
       preload(posterSource(), 'image', { fetchPriority: 'high' })
       if (useKit) preload('./radiance.js', 'script')
-      else preload('./oidn/rt_hdr_calb_cnrm.tza', 'fetch', { crossOrigin: 'anonymous' })
+      else
+        preload(
+          'https://cdn.jsdelivr.net/gh/pmndrs/denoiser-weights@models-v3/tzas/rt_hdr_calb_cnrm.tza',
+          'fetch',
+          { crossOrigin: 'anonymous' },
+        )
       const pct = Number(params.get('viewport'))
       if (pct >= 25 && pct <= 100) root.style.setProperty('--initial-size', Math.round(pct / 5) / 20)
     </script>

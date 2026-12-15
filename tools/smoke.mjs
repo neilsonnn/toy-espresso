@@ -82,8 +82,7 @@ async function check(mobile) {
   await page.click('#split')
   await page.click('#settings')
   await page.waitForSelector('#panel .lil-gui')
-  const kitAvailable = (await page.getAttribute('html', 'data-default-renderer')) === 'radiance'
-  assert.equal(await page.locator('#radiance').isVisible(), kitAvailable)
+  assert.ok(await page.locator('#radiance').isVisible())
   assert.equal(await page.locator('#viewport').isVisible(), !mobile)
   assert.equal(await page.locator('#megapixels').isVisible(), mobile)
   if (mobile) {

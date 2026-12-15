@@ -1,7 +1,7 @@
 import GUI from 'three/addons/libs/lil-gui.module.min.js'
 
 // The controls share the renderer state with the keyboard and the two corner buttons.
-export function settings(container, options, { localKit, mobile, change, reset }) {
+export function settings(container, options, { mobile, change, reset }) {
   const gui = new GUI({ container, title: 'Render settings' })
   const fields = {}
   function field(folder, key, label, ...range) {
@@ -16,7 +16,7 @@ export function settings(container, options, { localKit, mobile, change, reset }
   field(gui, 'view', 'Camera', { Detail: 'detail', Pour: 'pour', Wide: 'whole' })
   field(gui, 'viewport', 'Viewport (%)', 25, 100, 5)
   field(gui, 'megapixels', 'Output limit', { '1 MP': 1, '2.56 MP': 2.56, '4.2 MP': 4.2, '8.3 MP': 8.3 })
-  if (localKit) field(gui, 'radiance', 'Radiance renderer')
+  field(gui, 'radiance', 'Radiance renderer')
   field(gui, 'denoise', 'Denoiser')
   field(gui, 'compare', 'Compare')
 
