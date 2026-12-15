@@ -1,4 +1,20 @@
-import {conductorAreas,opticalAreas} from './pack';
+import type {Surface} from '../scenes/mesh';
+
+// A pre-baked hierarchy has no JS triangle objects. Compute the same
+// area-weighted distribution from the stored edge vectors.
+function packedAreas(faces: Float32Array, surfaces: Surface[], glass: boolean) {
+  const entries: number[] = [];
+  let area = 0;
+  for (let i=0; i<faces.length; i+=24) {
+    const material = surfaces[faces[i+3]].material;
+    if (faces[i+7]>=0 || (glass ? !material.ior : material.metal!==1)) continue;
+    const ax=faces[i+4], ay=faces[i+5], az=faces[i+6];
+    const bx=faces[i+8], by=faces[i+9], bz=faces[i+10];
+    const size=.5*Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx);
+    if (size) entries.push(area+=size,i/24);
+  }
+  return new Float32Array(entries);
+}
 import grid from './grid.wgsl';
 import focus from './focus.wgsl';
 import {buffer,group,shader} from './device';
@@ -28,7 +44,7 @@ export function causticPass(r:Renderer,settings:Awaited<ReturnType<typeof causti
   const {device,images:t,buffers:b,fixed,cells:[w,h]}=r;
   const {pipeline,count,composite}=settings;
   const surfaces=r.scene.fixed.surfaces;
-  const areas=composite?opticalAreas(fixed.order,surfaces,'glass',0):conductorAreas(fixed.order,surfaces);
+  const areas=packedAreas(fixed.triangles,surfaces,!!composite);
   const cdf=buffer(device,'optical areas',composite?Math.max(areas.byteLength,(r.scene.dynamicCapacity??8192)*8):areas.byteLength);
   if(areas.length)device.queue.writeBuffer(cdf,0,areas);
   const flux=buffer(device,'light path density',(1+w*h)*16,

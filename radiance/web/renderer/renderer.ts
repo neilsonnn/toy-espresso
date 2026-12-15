@@ -167,7 +167,7 @@ export class Renderer {
       resolved:texture(device,'resolved',size,'rgba16float',false,GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_DST),
     };
 
-    const fixed = this.fixed = buildBVH(scene.fixed);
+    const fixed = this.fixed = scene.hierarchy ?? buildBVH(scene.fixed);
     const dynamicLimit = scene.dynamicCapacity??8192;
     this.env = scene.environment ? buildSky(scene.sky!) : null;
     const copies=pipeline.moving?2:1;
@@ -259,10 +259,10 @@ export class Renderer {
     const mesh = new Mesh(), fixed = this.scene.fixed;
     const bake = this.scene.dynamic(mesh,current,previous);
     const base = this.fixed;
-    const hierarchy = bake ? bake(base.nodes.length/8,base.order.length)
-      : buildBVH(mesh,base.nodes.length/8,base.order.length,fixed.surfaces.length,fixed.lights.length);
+    const hierarchy = bake ? bake(base.nodes.length/8,base.triangles.length/24)
+      : buildBVH(mesh,base.nodes.length/8,base.triangles.length/24,fixed.surfaces.length,fixed.lights.length);
     if(this.glass && 'glassAreas' in hierarchy && hierarchy.glassAreas)this.glass.update(hierarchy.glassAreas);
-    this.triangleCount = base.order.length + hierarchy.triangles.length/24;
+    this.triangleCount = base.triangles.length/24 + hierarchy.triangles.length/24;
     this.nodeCount = (base.nodes.length+hierarchy.nodes.length)/8;
     this.lightCount = fixed.lights.length + mesh.lights.length;
     const changes='changes' in hierarchy ? hierarchy.changes : undefined;

@@ -1,9 +1,6 @@
 :root {
   color-scheme: dark;
 }
-.radiance-frame {
-  pointer-events: none;
-}
 #ui {
   --bottom: max(10px, env(safe-area-inset-bottom));
   position: fixed;

@@ -4,7 +4,7 @@ import cv2
 from PIL import Image
 from pathlib import Path
 src=Path('work/pt')
-dst=Path('public/pbr')
+dst=Path('work/bakes')
 dst.mkdir(exist_ok=True)
 def save(key,a,q=82):
     Image.fromarray(np.clip(np.round(a*255),0,255).astype('B')).save(dst/(key+'.webp'),quality=q,method=5)

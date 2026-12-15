@@ -1,4 +1,4 @@
-import { Matrix4, Quaternion, Vector3, MathUtils } from 'three/webgpu'
+import { Matrix4, Quaternion, Vector3, MathUtils } from 'three'
 import orbit from './orbit.json'
 
 const Z = new Vector3(0, 0, 1)

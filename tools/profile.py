@@ -3,7 +3,7 @@ from pathlib import Path
 import json,cv2,numpy as np
 from PIL import Image
 src=Path('work/master')
-dst=Path('public/pbr')
+dst=Path('work/bakes')
 dst.mkdir(exist_ok=True)
 data=json.loads((src/'master.json').read_text())
 settings=data['settings']

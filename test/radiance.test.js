@@ -19,14 +19,12 @@ test('the public bundle contains the model, material sampler and scene API', () 
 test('the deployed route defaults to Radiance and preloads only the selected renderer', () => {
   const html = readFileSync('index.html', 'utf8')
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-  for (const [search, renderer] of [
-    ['', 'radiance'],
-    ['?radiance=0', 'three'],
-  ]) {
+  for (const search of ['', '?radiance=0']) {
     const preloads = []
     const root = { dataset: {} }
     const location = new URL('https://neilsonks.com/toy/espresso/' + search)
     runInNewContext(script, {
+      window: {},
       location,
       URLSearchParams,
       innerWidth: 1200,
@@ -35,17 +33,12 @@ test('the deployed route defaults to Radiance and preloads only the selected ren
       document: {
         documentElement: root,
         createElement: () => ({}),
-        head: { appendChild: (el) => preloads.push(new URL(el.href, location).href) },
+        head: { appendChild: (el) => preloads.push(new URL(el.href || el.src, location).href) },
       },
     })
-    assert.equal(root.dataset.openingRenderer, renderer)
-    assert.equal(
-      preloads.includes(location.origin + location.pathname + 'radiance.js'),
-      renderer === 'radiance',
-    )
-    assert.equal(
-      preloads.some((url) => url.endsWith('.tza')),
-      renderer === 'three',
+    assert.deepEqual(
+      preloads,
+      ['radiance-portrait.webp', 'radiance.js'].map((file) => new URL(file, location).href),
     )
   }
 })

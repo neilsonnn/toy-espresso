@@ -1,5 +1,4 @@
-import { cycles } from './stock.js'
-import { makeRenderer } from './render.js'
+import { radianceRenderer } from './radiance.js'
 import { frameSize, initialScale } from './viewport.js'
 import { rig } from './camera.js'
 
@@ -12,33 +11,22 @@ const defaults = {
   orbit: true,
   view: 'detail',
   viewport: 100,
-  radiance: true,
   compare: false,
   radianceSpp: 1,
   refine: true,
-  upscale: 'native',
-  ratio: 1.5,
-  sharpness: 0.66,
   denoise: true,
   megapixels: 1,
-  network: 'balanced',
-  strength: 1,
-  samples: cycles.samples,
-  bounces: cycles.max_bounces,
-  spp: 4,
+  samples: 64,
+  bounces: 8,
   flash: 1,
   ambient: 1,
-  exposure: cycles.exposure,
-  grain: 1,
-  wear: 1,
-  clay: false,
+  exposure: -1.328,
   softness: 28,
   speed: 1,
 }
 const options = {
   ...defaults,
   viewport: initialScale(params),
-  radiance: document.documentElement.dataset.openingRenderer === 'radiance',
 }
 const stage = $('stage')
 function layout() {
@@ -54,8 +42,6 @@ function saveView() {
   const url = new URL(location.href)
   if (options.viewport === 100) url.searchParams.delete('viewport')
   else url.searchParams.set('viewport', options.viewport)
-  if (options.radiance === defaults.radiance) url.searchParams.delete('radiance')
-  else url.searchParams.set('radiance', options.radiance ? '1' : '0')
   history.replaceState(history.state, '', url)
 }
 layout()
@@ -70,22 +56,16 @@ function fail(e) {
 }
 
 async function main() {
-  const gfx = await makeRenderer(canvas, options)
-  let kit,
-    resizeUntil = 0
+  if (!navigator.gpu) throw Error('WebGPU unavailable. Open in Chrome on HTTPS or localhost.')
+  const gfx = radianceRenderer(canvas, options)
+  let resizeUntil = 0
   addEventListener('pagehide', (e) => {
-    if (!e.persisted) kit?.dispose()
+    if (!e.persisted) gfx.dispose()
   })
   const cam = rig(gfx.camera, canvas)
-  gfx.device.lost.then(() => fail(Error('GPU connection lost. Reload to reconnect.')))
-  gfx.device.addEventListener('uncapturederror', (e) => fail(e.error))
   function resize() {
     const frame = layout()
     gfx.size(frame.width, frame.height, mobile.matches)
-    if (kit) {
-      kit.reset()
-      resizeUntil = performance.now() + 160
-    }
   }
   resize()
   mobile.addEventListener('change', () => {
@@ -95,6 +75,7 @@ async function main() {
   })
   let resizing = 0
   addEventListener('resize', () => {
+    resizeUntil = performance.now() + 160
     cancelAnimationFrame(resizing)
     resizing = requestAnimationFrame(resize)
   })
@@ -109,7 +90,6 @@ async function main() {
   }
   let restoreRaw = false
   function change(key) {
-    if (['upscale', 'ratio', 'spp'].includes(key)) gfx.configure()
     if (key === 'denoise' && !options.denoise) {
       options.compare = false
       restoreRaw = false
@@ -119,18 +99,9 @@ async function main() {
       options.denoise = options.compare || !restoreRaw
     }
     if (key === 'view') cam.select(options.view)
-    if (key === 'radiance') {
-      $('kitNotice').textContent = ''
-      if (!options.radiance) kit?.hide()
-      saveView()
-    }
-    if (options.radiance) kit?.reset()
-    if (key === 'viewport') {
-      options.upscale = 'native'
-      saveView()
-    }
+    gfx.reset()
+    if (key === 'viewport') saveView()
     if (key === 'megapixels' || key === 'viewport') resize()
-    if (['clay', 'bounces', 'network', 'samples', 'view'].includes(key)) gfx.reset()
     wake()
     updateControls()
   }
@@ -140,7 +111,7 @@ async function main() {
   }
   function reset() {
     $('kitNotice').textContent = ''
-    Object.assign(options, defaults, { radiance: options.radiance })
+    Object.assign(options, defaults)
     restoreRaw = false
     clock = orbitClock = 0
     saveView()
@@ -184,8 +155,7 @@ async function main() {
         e.target.matches('select,textarea,input:not([type=checkbox]),[contenteditable]')
       )
         return
-      if (e.code === 'KeyR') flip('radiance')
-      else if (e.code === 'KeyD') flip('denoise')
+      if (e.code === 'KeyD') flip('denoise')
       else if (e.code === 'Space' && e.target === document.body) flip('play')
       else return
       e.preventDefault()
@@ -234,11 +204,11 @@ async function main() {
     if (failed) return
     const dt = Math.min(0.25, (now - last) * 0.001)
     last = now
-    const done = options.radiance ? kit?.settled() : gfx.active().samples >= options.samples
+    const done = gfx.settled()
     if (live && !options.play && now > idleAt && done) {
       frames = 0
       fpsAt = now
-      $('fps').textContent = options.radiance ? 'Paused' : gfx.active().samples + ' spp'
+      $('fps').textContent = 'Paused'
       requestAnimationFrame(loop)
       return
     }
@@ -248,71 +218,17 @@ async function main() {
       if (options.orbit) orbitClock = (orbitClock + step) % 1
     }
     cam.update(orbitClock, dt)
-    let stats,
-      alternate = false
-    if (options.radiance) {
-      if (now < resizeUntil) {
-        requestAnimationFrame(loop)
-        return
-      }
-      if (!kit?.active()) $('kitNotice').textContent = 'Preparing Radiance…'
-      try {
-        if (!kit) kit = (await import('./radiance.js')).radianceRenderer(gfx, options, stage)
-        stats = await kit.draw(clock * Math.PI * 2)
-        if (!stats) {
-          requestAnimationFrame(loop)
-          return
-        }
-        $('kitNotice').textContent = ''
-        alternate = true
-      } catch (error) {
-        console.warn('Radiance', error)
-        kit?.dispose()
-        kit = null
-        options.radiance = false
-        $('kitNotice').textContent = error.message || 'Radiance could not start. Using Three.js.'
-        updateControls()
-        saveView()
-        wake()
-        requestAnimationFrame(loop)
-        return
-      }
-    } else {
-      if (!(await gfx.draw(clock * Math.PI * 2))) {
-        requestAnimationFrame(loop)
-        return
-      }
-      stats = gfx.active()
-    }
-    if (panel.dataset.renderer !== (alternate ? 'radiance' : 'three')) {
-      fpsAt = performance.now()
-      frames = 0
-      $('fps').textContent = ''
-    }
-    panel.dataset.renderer = alternate ? 'radiance' : 'three'
-    $('sampleCount').textContent = alternate
-      ? 'Radiance · ' + stats.status
-      : 'Path traced · ' +
-        stats.samples +
-        ' spp' +
-        (stats.denoiser
-          ? options.compare
-            ? ' · Raw left · OIDN right'
-            : ' · OIDN ' + options.network
-          : ' · Raw')
+    if (now < resizeUntil) return requestAnimationFrame(loop)
+    const stats = await gfx.draw(clock * Math.PI * 2)
+    if (!stats) return requestAnimationFrame(loop)
+    panel.dataset.renderer = 'radiance'
+    $('sampleCount').textContent = 'Radiance · ' + stats.status
     panel.dataset.samples = stats.samples
     panel.dataset.renders = stats.renders
-    panel.dataset.dispatches = stats.dispatches ?? 0
     panel.dataset.denoiser = String(stats.denoiser)
-    panel.dataset.reconstruction = String(!!stats.upscaler)
-    if (!submitted && (alternate || gfx.ready() || now - fpsStart > 4500) && ++readyFrames >= 2) {
+    if (!submitted && ++readyFrames >= 2) {
       submitted = true
-      // Keep the opening pose fixed through the last blended frame. Wait
-      // for actual draws, not a network event or just shader compilation.
-      gfx.device.queue
-        .onSubmittedWorkDone()
-        .then(() => requestAnimationFrame(reveal))
-        .catch(fail)
+      requestAnimationFrame(reveal)
     }
     frames++
     if (now - fpsAt >= 500) {
@@ -320,16 +236,8 @@ async function main() {
       frames = 0
       fpsAt = now
     }
-    const [w, h, x, y] = alternate
-      ? [stats.width, stats.height, stats.width, stats.height]
-      : gfx.dimensions()
-    const pixels = w + ' × ' + h
-    $('pixels').textContent =
-      w === x && h === y
-        ? mobile.matches
-          ? pixels
-          : '4:5 · ' + pixels + ' · 1×'
-        : pixels + ' → ' + x + ' × ' + y
+    const pixels = stats.width + ' × ' + stats.height
+    $('pixels').textContent = mobile.matches ? pixels : '4:5 · ' + pixels + ' · 1×'
     requestAnimationFrame(loop)
   }
   async function loop(now) {

@@ -10,15 +10,11 @@
     "pack": "node tools/pack.mjs",
     "test": "node --test",
     "smoke": "node tools/smoke.mjs",
-    "benchmark": "node tools/benchmark.mjs"
+    "bake:scene": "node --max-old-space-size=6000 tools/bake-radiance.mjs"
   },
   "dependencies": {
-    "@pmndrs/upscaler": "0.6.0",
-    "denoiser": "2.1.0",
     "meshoptimizer": "1.3.0",
-    "three": "0.187.0",
-    "three-gpu-pathtracer": "0.0.30",
-    "three-mesh-bvh": "0.10.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
