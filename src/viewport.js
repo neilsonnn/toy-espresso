@@ -6,7 +6,9 @@ export function frameSize(width, height, percent, mobile) {
   return { width: 4 * step, height: 5 * step }
 }
 
+export const defaultScale = 90
+
 export function initialScale(search) {
   const value = Number(search.get('viewport'))
-  return value >= 25 && value <= 100 ? Math.round(value / 5) * 5 : 100
+  return value >= 25 && value <= 100 ? Math.round(value / 5) * 5 : defaultScale
 }
