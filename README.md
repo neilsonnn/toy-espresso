@@ -21,7 +21,7 @@ The split circle in the bottom right compares raw and denoised output. The gear 
 
 ## Framing and speed
 
-- **Desktop** keeps the original 4:5 photo framing. In Render settings, **Viewport** changes the size of the centered canvas from 25% to 100% of the largest frame that fits. Picking a size returns to native rendering with one output pixel per CSS pixel. The camera framing stays fixed. Append `?viewport=50` to open at half width and height, tracing one quarter as many pixels.
+- **Desktop** keeps the original 4:5 photo framing. In Render settings, **Viewport** changes the size of the centered canvas from 25% to 100% of the largest frame that fits. The default is 90% on a black background. Picking a size returns to native rendering with one output pixel per CSS pixel. The camera framing stays fixed. Append `?viewport=50` to open at half width and height, tracing one quarter as many pixels.
 - **Mobile** fills the page in either orientation. Touch devices with coarse pointers and no hover use an adjustable output limit. The desktop viewport setting has no effect here.
 - **Play** or **Space** pauses and resumes both the pour and camera. Pausing lets the frame converge to 64 samples by default. Use `?still` to open paused. Turn off **Motion → Camera orbit** to hold the framing while the pour continues.
 - Press **D** to toggle the Radiance denoiser.

@@ -26,11 +26,12 @@ test('mobile always fills the page in either orientation', () => {
 })
 test('shareable viewport values have safe bounds', () => {
   for (const [query, size] of [
-    ['', 100],
+    ['', 90],
     ['viewport=50', 50],
-    ['viewport=NaN', 100],
-    ['viewport=-1', 100],
-    ['viewport=280', 100],
+    ['viewport=100', 100],
+    ['viewport=NaN', 90],
+    ['viewport=-1', 90],
+    ['viewport=280', 90],
   ])
     assert.equal(initialScale(new URLSearchParams(query)), size)
 })

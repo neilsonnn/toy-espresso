@@ -21,7 +21,7 @@ try {
       hasTouch: key !== 'portrait',
     })
     page.on('pageerror', (e) => console.error(e.stack))
-    await page.goto((process.env.URL || 'http://127.0.0.1:5173/') + '?still')
+    await page.goto((process.env.URL || 'http://127.0.0.1:5173/') + '?still&viewport=100')
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 40000 })
     await page.addStyleTag({ content: '#ui{display:none!important}' })
     const active = await page.getAttribute('#panel', 'data-renderer')
@@ -39,7 +39,7 @@ try {
     execFileSync('cwebp', [
       '-quiet',
       '-q',
-      '79',
+      key === 'portrait' ? '77' : '79',
       '-m',
       '6',
       '-resize',

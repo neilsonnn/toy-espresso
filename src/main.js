@@ -1,5 +1,5 @@
 import { radianceRenderer } from './radiance.js'
-import { frameSize, initialScale } from './viewport.js'
+import { defaultScale, frameSize, initialScale } from './viewport.js'
 import { rig } from './camera.js'
 
 const $ = (id) => document.getElementById(id)
@@ -10,7 +10,7 @@ const defaults = {
   play: !params.has('still'),
   orbit: true,
   view: 'detail',
-  viewport: 100,
+  viewport: defaultScale,
   compare: false,
   radianceSpp: 1,
   refine: true,
@@ -18,9 +18,9 @@ const defaults = {
   megapixels: 1,
   samples: 64,
   bounces: 8,
-  flash: 1,
+  flash: 2,
   ambient: 1,
-  exposure: -1.328,
+  exposure: -2,
   softness: 28,
   speed: 1,
 }
@@ -40,7 +40,7 @@ function layout() {
 }
 function saveView() {
   const url = new URL(location.href)
-  if (options.viewport === 100) url.searchParams.delete('viewport')
+  if (options.viewport === defaults.viewport) url.searchParams.delete('viewport')
   else url.searchParams.set('viewport', options.viewport)
   history.replaceState(history.state, '', url)
 }
