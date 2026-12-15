@@ -22,17 +22,18 @@ To serve the production build, run `npm run build` and `npm run preview`. A stat
 - **Play** runs the orbit. Pause to accumulate clean detail at the current pose. Add `?play` to start moving after the poster fades.
 - **Samples per frame** controls the work submitted per update. **Paused samples** controls convergence. **Path bounces** sets the total depth. Lowering these settings can increase noise or remove reflections.
 - **Upscaling** is optional and independent of the canvas dimensions. Compare Temporal, Spatial, Bilinear and Native. The pixel readout shows the traced and displayed sizes when they differ. The temporal mode uses a depth and motion pass.
-- **OIDN** has fast and balanced networks, a mix slider and a raw comparison toggle. Lighting and finish controls include flash size and energy, environment intensity, exposure, bump strength, grain and a clay study.
+- **Denoiser** or **D** toggles the current renderer’s filter. **Compare** shows the same frame raw on the left and filtered on the right. Turning denoising off exits the split view. Both renderers share these settings.
+- **OIDN** has fast and balanced networks and a mix slider. Lighting and finish controls include flash size and energy, environment intensity, exposure, bump strength, grain and a clay study.
 
 ## Optional local Radiance renderer
 
-Press **R** or use **Render settings → Radiance tracer + denoiser**. The switch preserves the camera and playback position. **Filtered** uses Radiance’s learned reconstruction. **Compare** shows its raw samples on the left and filtered result on the right. **Raw** turns off its reconstruction. In Filtered mode, enable **Refine when still** for the kit’s progressive integration. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
+Press **R** or use **Render settings → Radiance renderer**. The switch preserves the camera, playback position and denoiser settings. Radiance uses its own learned reconstruction. Enable **Refine when still** for progressive integration when denoising the full frame. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
 
 Add `?radiance=1` to start directly in Radiance or `?radiance=1&viewport=50&play` to try the orbit in a smaller desktop frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
 
 The optional script and learned weights stay outside the repository and production build. The local Vite dev and preview servers read `../.espresso-radiance/radiance-kit/radiance.js` or the file named by `RADIANCE_KIT`. With the server running, use `node tools/check-radiance.mjs` to exercise both directions of the switch in Chrome.
 
-Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The kit has a different display transform and simpler material inputs. Three.js retains the full texture maps, object-linked lighting and AgX look.
+Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The local adapter extends the kit’s material lookup with a small WGSL sampler. Both renderers use the same oak and walnut WebP images and projection coordinates. The shader samples the same images for primary visibility and reflected rays. The original kit on disk is unchanged. The kit has a different display transform and simpler material inputs for other surfaces. Three.js retains the full texture maps, object-linked lighting and AgX look.
 
 ## Rendering
 

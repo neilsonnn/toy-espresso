@@ -162,12 +162,20 @@
         </header>
         <div class="group">
           <label id="rendererSwitch"
-            >Radiance tracer + denoiser<input
+            >Radiance renderer<input
               type="checkbox"
               id="radiance"
               aria-keyshortcuts="R"
               title="Switch renderers (R)"
           /></label>
+          <label
+            >Denoiser<input
+              id="denoise"
+              type="checkbox"
+              aria-keyshortcuts="D"
+              title="Toggle denoising (D)"
+          /></label>
+          <label>Compare<input type="checkbox" id="compare" title="Raw left, denoised right" /></label>
           <div id="kitNotice" role="status"></div>
           <div id="sampleCount" aria-live="off">Building path tracer…</div>
           <label id="viewportControl">
@@ -179,13 +187,6 @@
           <div class="kit-options">
             <div class="kit-info">Full-resolution visibility · Half-scale lighting</div>
             <label
-              >Radiance view<select id="radianceView">
-                <option value="filter">Filtered</option>
-                <option value="compare">Compare</option>
-                <option value="raw">Raw</option>
-              </select></label
-            >
-            <label
               >Live samples<select id="radianceSpp">
                 <option>1</option>
                 <option>2</option>
@@ -196,9 +197,8 @@
             <label>Refine when still<input type="checkbox" id="refine" /></label>
           </div>
           <div class="three-options">
-            <label>OIDN denoiser<input id="denoise" type="checkbox" /></label>
             <label
-              >Network<select id="network">
+              >OIDN network<select id="network">
                 <option value="fast">Fast</option>
                 <option value="balanced">Balanced</option>
               </select></label
@@ -300,7 +300,8 @@
           ></label>
         </div>
         <footer>
-          Drag to turn · Pinch or scroll to zoom · Double-click to reframe · R to switch renderers
+          Drag to turn · Pinch or scroll to zoom · Double-click to reframe · R to switch renderers · D to
+          toggle denoising
         </footer>
       </section>
       <nav class="glass" aria-label="Camera controls">

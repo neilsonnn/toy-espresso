@@ -10,7 +10,7 @@ const mobile = matchMedia('(pointer: coarse) and (hover: none)')
 const defaults = {
   viewport: 100,
   radiance: false,
-  radianceView: 'filter',
+  compare: false,
   radianceSpp: 1,
   refine: true,
   upscale: 'native',
@@ -108,8 +108,9 @@ async function main() {
         input.nextElementSibling.value = name === 'viewport' ? value + '%' : value.toFixed(2)
     }
     $('panel').toggleAttribute('data-kit', options.radiance)
-    $('refine').disabled = options.radianceView !== 'filter'
-    $('samples').disabled = options.radiance && (options.radianceView !== 'filter' || !options.refine)
+    $('compare').disabled = !options.denoise
+    $('refine').disabled = !options.denoise || options.compare
+    $('samples').disabled = options.radiance && ($('refine').disabled || !options.refine)
     $('network').disabled = $('strength').disabled = !options.denoise
     $('ratio').disabled = options.upscale === 'native'
     $('sharpness').disabled = ['native', 'bilinear'].includes(options.upscale)
@@ -122,10 +123,14 @@ async function main() {
       options[key] =
         input.type === 'checkbox'
           ? input.checked
-          : ['upscale', 'network', 'radianceView'].includes(key)
+          : ['upscale', 'network'].includes(key)
             ? input.value
             : Number(input.value)
       if (['upscale', 'ratio', 'spp'].includes(key)) gfx.configure()
+      if (key === 'denoise') {
+        if (!options.denoise) options.compare = false
+        notice(options.denoise ? 'Denoiser on' : 'Denoiser off')
+      }
       if (key === 'radiance') {
         $('kitNotice').textContent = ''
         if (!options.radiance) kit?.hide()
@@ -175,13 +180,13 @@ async function main() {
   }
   addEventListener('keydown', (e) => {
     if (
-      e.code === 'KeyR' &&
+      (e.code === 'KeyR' || e.code === 'KeyD') &&
       !e.repeat &&
       !(e.altKey || e.ctrlKey || e.metaKey) &&
       !e.target.matches('select,textarea,[contenteditable]')
     ) {
       e.preventDefault()
-      $('radiance').click()
+      $(e.code === 'KeyR' ? 'radiance' : 'denoise').click()
       return
     }
     if (e.key === 'Escape') toggle(false)
@@ -250,8 +255,7 @@ async function main() {
           requestAnimationFrame(loop)
           return
         }
-        if ($('kitNotice').textContent)
-          notice('Radiance · ' + $('radianceView').selectedOptions[0].textContent)
+        if ($('kitNotice').textContent) notice('Radiance · ' + stats.status)
         $('kitNotice').textContent = ''
         alternate = true
       } catch (error) {
@@ -285,7 +289,11 @@ async function main() {
       : 'Path traced · ' +
         stats.samples +
         ' spp' +
-        (stats.denoiser ? ' · OIDN ' + options.network : ' · Raw')
+        (stats.denoiser
+          ? options.compare
+            ? ' · Raw left · OIDN right'
+            : ' · OIDN ' + options.network
+          : ' · Raw')
     $('panel').dataset.samples = stats.samples
     $('panel').dataset.renders = stats.renders
     $('panel').dataset.dispatches = stats.dispatches ?? 0

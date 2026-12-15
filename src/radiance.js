@@ -1,4 +1,5 @@
 import { Matrix3, Matrix4, Vector3, DataUtils } from 'three/webgpu'
+import { woodProjections } from './model.js'
 import master from './master.json' with { type: 'json' }
 
 let loading
@@ -25,10 +26,7 @@ function finish(R, m) {
   const p = master.materials[m.name]
   if (!p) return R.matte(m.color.toArray(), m.roughness, m.metalness)
   const material = R.matte(p.color, p.roughness, p.metalness)
-  if (m.userData.wood) {
-    material.pattern = 3
-    material.frequency = 4
-  }
+  if (m.userData.wood) material.pattern = 100 + woodProjections[m.userData.wood].layer
   if (m.userData.panel) {
     material.pattern = 2
     material.frequency = 14
@@ -113,6 +111,29 @@ function camera(lens) {
   }
 }
 
+// Share the decoded Three texture images. Keep the packed data local to
+// the Radiance scene and use its existing extra image storage.
+function woodImages(originals) {
+  const materials = Array.from(originals.values())
+  const images = Object.entries(woodProjections).map(([name, projection]) => ({
+    ...projection,
+    image: materials.find((m) => m.userData.wood === name).map.image,
+  }))
+  let offset = images.length * 8
+  const words = offset + images.reduce((sum, { image }) => sum + image.width * image.height, 0)
+  const data = new Uint8Array(Math.ceil(words / 4) * 16)
+  for (const { image, layer, axis, center, span } of images) {
+    const { width, height } = image
+    const ctx = new OffscreenCanvas(width, height).getContext('2d')
+    ctx.drawImage(image, 0, 0)
+    new Uint32Array(data.buffer, layer * 32, 4).set([width, height, offset, axis])
+    new Float32Array(data.buffer, layer * 32 + 16, 4).set([...center, ...span])
+    data.set(ctx.getImageData(0, 0, width, height).data, offset * 4)
+    offset += width * height
+  }
+  return data
+}
+
 function makeScene(R, world) {
   const { originals, scene, pour, lens } = world
   world.aim()
@@ -147,6 +168,7 @@ function makeScene(R, world) {
     controls: R.defaults(),
     camera: camera(lens),
     ...environment(world.env),
+    detail: woodImages(originals),
     exposure: 1,
     dynamic(mesh, current, previous) {
       for (const l of lights) {
@@ -251,7 +273,7 @@ export function radianceRenderer(gfx, options, stage) {
       reset()
       if (!options.radiance || gfx.outputSize().join('x') !== key) return false
     }
-    const mode = options.radianceView
+    const mode = !options.denoise ? 'raw' : options.compare ? 'compare' : 'filter'
     const config = [
       mode,
       options.bounces,

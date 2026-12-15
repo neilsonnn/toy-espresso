@@ -4,6 +4,10 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder'
 
 // Retain each Blender material as its own surface, with UVs in the same
 // object-space basis as the Cycles bakes. Coordinates in the file are mm.
+export const woodProjections = {
+  oak: { layer: 0, axis: 2, center: [-126, -321], span: [150, 57] },
+  walnut: { layer: 1, axis: 1, center: [0, 0], span: [960, 144] },
+}
 const panels = {
   front: [121, 95.6, 663, 119],
   splash: [121, -65, 610, 199],
@@ -153,13 +157,18 @@ function project(geo, mat) {
     n = geo.attributes.normal
   const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2)
   const panel = panels[mat.userData.panel]
+  const wood = woodProjections[mat.userData.wood]
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i),
       z = p.getZ(i)
     if (panel) uv.setXY(i, 0.5 + (x - panel[0]) / panel[2], 0.5 + (z - panel[1]) / panel[3])
-    else if (mat.userData.wood === 'walnut') uv.setXY(i, 0.5 + x / 960, 0.5 + y / 144)
-    else if (mat.userData.wood === 'oak') uv.setXY(i, 0.5 + (x + 126) / 150, 0.5 + (z + 321) / 57)
+    else if (wood)
+      uv.setXY(
+        i,
+        0.5 + (x - wood.center[0]) / wood.span[0],
+        0.5 + ((wood.axis === 2 ? z : y) - wood.center[1]) / wood.span[1],
+      )
     else if (Math.abs(n.getZ(i)) > 0.7) uv.setXY(i, x / 70.5, y / 70.5)
     else uv.setXY(i, (x + y * 0.8) / 70.5, z / 70.5)
   }

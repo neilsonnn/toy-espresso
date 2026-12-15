@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { mrt, output, pass, screenUV, texture, uniform, velocity, mix } from 'three/tsl'
+import { mrt, output, pass, screenUV, texture, uniform, velocity, mix, step } from 'three/tsl'
 import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu'
 import { upscale, upscaleSpatial } from '@pmndrs/upscaler/three'
 import { loadModel, extraction, environment, maps } from './model.js'
@@ -76,7 +76,9 @@ export async function makeRenderer(canvas, options) {
   const weight = uniform(0)
   const tex = texture(color.texture, screenUV)
   const clean = texture(filter.output, screenUV)
-  const beauty = mix(tex, clean, weight)
+  // Compare the same accumulated paths before and after OIDN.
+  const divider = uniform(0)
+  const beauty = mix(tex, clean, weight.mul(step(divider, screenUV.x)))
   // Only temporal upscaling needs raster depth and velocity. The colour input
   // in every mode is the HDR radiance from the path tracer.
   const guideScene = new T.Scene()
@@ -219,7 +221,9 @@ export async function makeRenderer(canvas, options) {
       denoised = samples
       filterCount++
     }
-    if (wasFiltered !== options.denoise) scaleNode?.upscaler?.resetHistory()
+    const split = options.denoise && options.compare ? 0.5 : 0
+    if (wasFiltered !== options.denoise || divider.value !== split) scaleNode?.upscaler?.resetHistory()
+    divider.value = split
     wasFiltered = options.denoise
     weight.value = options.denoise && denoised ? options.strength : 0
     film.value.set(2 ** options.exposure, options.grain)

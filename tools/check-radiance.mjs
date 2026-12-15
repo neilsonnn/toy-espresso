@@ -24,13 +24,11 @@ try {
       loads++
   })
   const status = async () =>
-    page
-      .locator('#panel')
-      .evaluate((p) => ({
-        ...p.dataset,
-        label: document.querySelector('#sampleCount').textContent,
-        pixels: document.querySelector('#pixels').textContent,
-      }))
+    page.locator('#panel').evaluate((p) => ({
+      ...p.dataset,
+      label: document.querySelector('#sampleCount').textContent,
+      pixels: document.querySelector('#pixels').textContent,
+    }))
   const snapshot = async (key) =>
     page.screenshot({ path: 'work/radiance-' + key + '.png', scale: 'css' })
   const engine = async (id) => {
@@ -44,13 +42,34 @@ try {
   await engine('three')
   assert.equal(loads, 0)
   await page.click('#settings')
+  const toggle = page.getByRole('checkbox', { name: 'Denoiser', exact: true })
+  const split = page.getByRole('checkbox', { name: 'Compare', exact: true })
+  const switches = async (denoise, compare = false) => {
+    await page.waitForSelector('#panel[data-denoiser=' + denoise + ']', { state: 'attached' })
+    assert.ok(await toggle.isVisible())
+    assert.equal(await toggle.isChecked(), denoise)
+    assert.equal(await split.isChecked(), compare)
+    assert.equal(await split.isDisabled(), !denoise)
+  }
+  await switches(true)
+  await split.click()
+  await page.waitForFunction(() =>
+    document.querySelector('#sampleCount').textContent.includes('OIDN right'),
+  )
+  await switches(true, true)
+  await snapshot('oidn-split')
+  await page.keyboard.press('d')
+  await switches(false)
   await page.click('#radiance')
   await engine('radiance')
-  assert.ok(await page.isHidden('#denoise'))
+  await switches(false)
+  assert.ok(await page.isDisabled('#refine'))
+  await toggle.click()
+  await switches(true)
   assert.equal((await status()).denoiser, 'true')
   await page.waitForFunction(() => +document.querySelector('#panel').dataset.samples >= 8)
   await snapshot('filtered')
-  await page.selectOption('#radianceView', 'compare')
+  await split.click()
   await page.waitForFunction(() =>
     document.querySelector('#sampleCount').textContent.includes('Raw left'),
   )
@@ -58,10 +77,11 @@ try {
   const before = +(await status()).renders
   await page.waitForFunction((n) => +document.querySelector('#panel').dataset.renders > n + 12, before)
   await snapshot('compare')
-  await page.selectOption('#radianceView', 'raw')
-  await page.waitForSelector('#panel[data-denoiser=false]')
+  await page.keyboard.press('d')
+  await switches(false)
   await page.click('#play')
-  await page.selectOption('#radianceView', 'filter')
+  await toggle.click()
+  await switches(true)
   await page.locator('#viewport').evaluate((el) => {
     el.value = '50'
     el.dispatchEvent(new Event('input', { bubbles: true }))
@@ -78,10 +98,17 @@ try {
   await page.mouse.up()
   await page.waitForTimeout(850)
   await snapshot('orbit')
+  await page.keyboard.press('d')
+  await page.click('#settings')
+  await switches(false)
   await page.keyboard.press('r')
   await engine('three')
+  await switches(false)
+  await page.keyboard.press('d')
+  await switches(true)
   await page.keyboard.press('r')
   await engine('radiance')
+  await switches(true)
   assert.equal(loads, 1)
   assert.deepEqual(errors, [])
   console.log(
