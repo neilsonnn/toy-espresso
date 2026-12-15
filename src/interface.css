@@ -1,245 +1,125 @@
 :root {
   color-scheme: dark;
-  --line: #ffffff1c;
-  --hint: #c0beba;
-  --accent: #ff6447;
+}
+.radiance-frame {
+  pointer-events: none;
 }
 #ui {
+  --bottom: max(10px, env(safe-area-inset-bottom));
   position: fixed;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  inset-inline: 0;
-  width: max-content;
-  margin-inline: auto;
-  user-select: none;
+  bottom: var(--bottom);
+  right: max(12px, env(safe-area-inset-right));
 }
-.glass {
-  border: 1px solid #ffffff2c;
-  box-shadow:
-    inset 0 1px #ffffff12,
-    0 8px 32px #0005,
-    0 2px 8px #0003;
-  background: rgba(22, 21, 23, 0.88);
-  backdrop-filter: blur(24px) saturate(1.3);
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-}
-nav,
-#views,
-header,
-label {
+#actions {
   display: flex;
   align-items: center;
 }
-nav {
-  border-radius: 24px;
-  padding: 5px;
-  gap: 5px;
-}
-button,
-select,
-input,
-summary {
-  cursor: pointer;
-}
-button,
-select {
-  font: inherit;
-  font-size: 12px;
-  font-weight: 520;
-  color: inherit;
-  border: 0;
-  background: transparent;
-}
-button {
-  border-radius: 19px;
-  height: 35px;
+#actions button {
   display: grid;
   place-items: center;
-  padding: 0 13px;
-  transition: background 0.16s;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.78;
+  transition:
+    opacity 150ms,
+    background-color 150ms;
+  -webkit-tap-highlight-color: transparent;
 }
-button:hover,
-button[aria-expanded='true'] {
-  background: #ffffff17;
-}
-button:focus-visible,
-summary:focus-visible {
-  outline: 2px solid #ff9a85;
-}
-svg {
+#actions svg {
   width: 20px;
   height: 20px;
+  filter: drop-shadow(0 1px 2px #000b) drop-shadow(0 0 4px #0006);
 }
-#play,
-#settings {
-  width: 36px;
-  padding: 0;
+#actions button:is(:hover, :focus-visible, [aria-expanded='true'], [aria-pressed='true']) {
+  opacity: 1;
+  background: #ffffff1c;
 }
-#play[aria-label='Play'] #pauseIcon,
-#play[aria-label='Pause'] #playIcon {
-  display: none;
+#actions button:focus-visible {
+  outline: 2px solid white;
 }
-#views {
-  gap: 1px;
-  border-radius: 18px;
-  background: #08070852;
+#actions #split[aria-pressed='true'] {
+  background: #fff;
+  color: #171518;
 }
-#views button {
-  color: #ddd9d6;
-}
-#views button[aria-pressed='true'] {
-  background: #f5f2ed;
-  color: #1b1919;
+#split[aria-pressed='true'] svg {
+  filter: none;
 }
 #panel {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 58px;
-  width: min(334px, 96vw);
-  max-height: calc(100dvh - 108px);
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: min(298px, calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left)));
+  max-height: calc(100dvh - var(--bottom) - env(safe-area-inset-top) - 68px);
   overflow: auto;
-  padding: 4px 18px 14px;
-  border-radius: 21px;
-  font-size: 12px;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-header,
-label {
-  justify-content: space-between;
-}
-header {
-  padding: 12px 0;
-}
-h1 {
-  margin: 0 0 2px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.35px;
-}
-.status,
-#pixels,
-output,
-footer {
-  color: var(--hint);
-  font-size: 11px;
+  border-radius: 12px;
+  border: 1px solid #ffffff21;
+  background: #19181af7;
+  box-shadow: 0 9px 30px #0005;
   font-variant-numeric: tabular-nums;
 }
-.status:before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
-  margin: 0 5px 1px 0;
+#panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 13px 12px 10px;
 }
-#fps:before {
-  content: ' · ';
+#panel strong {
+  font-weight: 570;
+  letter-spacing: -0.015em;
 }
-#pixels {
-  margin: 3px 0 6px;
-  text-align: right;
-}
-#reset {
-  height: 28px;
-  background: #ffffff12;
-}
-#reset:hover {
-  background: #ffffff28;
-}
-label {
-  min-height: 32px;
-}
-label:has(:disabled) {
-  opacity: 0.42;
-}
-select {
-  width: 124px;
-  background: #ffffff14;
-  border-radius: 7px;
-  padding: 4px 7px;
-}
-input {
-  margin-left: auto;
-  accent-color: var(--accent);
-}
-input[type='range'] {
-  width: 122px;
-  height: 4px;
-  margin-right: 0;
-}
-input[type='checkbox'] {
-  appearance: none;
-  width: 30px;
-  height: 17px;
-  padding: 2px;
-  border-radius: 10px;
-  background: #ffffff40;
-  margin-right: 0;
-}
-input[type='checkbox']:checked {
-  background: #eb5136;
-}
-input[type='checkbox']:before {
-  content: '';
-  display: block;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #fff;
-}
-input[type='checkbox']:checked:before {
-  transform: translateX(13px);
-}
-output {
-  text-align: right;
-  width: 42px;
-}
-.group,
-summary {
-  border-top: 1px solid var(--line);
-  padding: 7px 0;
-}
-summary {
-  font-weight: 550;
-  padding: 12px 0;
-}
-footer {
-  border-top: 1px solid var(--line);
-  padding-top: 11px;
-  font-size: 10px;
+#stats,
+#fps {
+  color: #bbb8b6;
+  font-size: 11px;
   line-height: 1.5;
 }
-@media (max-width: 350px) {
-  button {
-    padding: 0 9px;
-  }
+#stats {
+  padding: 7px 12px 11px;
 }
-
-#sampleCount {
-  font-size: 11px;
-  color: #f8b99c;
-  font-variant-numeric: tabular-nums;
-  padding: 2px 0 6px;
+#kitNotice {
+  color: #ffcc9f;
 }
-
-#limitControl {
+#gui .lil-gui.root {
+  width: 100%;
+  --background-color: transparent;
+  --font-family: system-ui, sans-serif;
+  --font-size: 12px;
+  --padding: 10px;
+  --spacing: 5px;
+  --widget-height: 22px;
+  --widget-border-radius: 5px;
+  --title-background-color: #ffffff08;
+  --widget-color: #ffffff12;
+  --hover-color: #ffffff21;
+  --focus-color: #ffffff2a;
+  --number-color: #eac09b;
+  --string-color: #eac09b;
+  --name-width: 45%;
+}
+#gui .root > .title {
   display: none;
 }
-@media (pointer: coarse) and (hover: none) {
-  #viewportControl {
-    display: none;
-  }
-  #limitControl {
-    display: flex;
-  }
+#gui .root > .children {
+  overflow: visible;
 }
-body.side-panel #panel {
-  position: fixed;
-  left: auto;
-  right: 14px;
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
-  max-height: calc(100dvh - 32px);
+#gui .lil-gui .title {
+  font-weight: 520;
+}
+@media (pointer: coarse) {
+  #actions button {
+    width: 44px;
+    height: 44px;
+  }
+  #gui .lil-gui.root {
+    --widget-height: 29px;
+    --spacing: 7px;
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "architecture": "scale-contrast-1-bounded-gain",
+  "context": true,
+  "gain": true,
+  "width": 32,
+  "sha256": "3ac1d55300b0f5924812e92a1e587d3cd4d0342a6041d948d1281d4f4db27350"
+}

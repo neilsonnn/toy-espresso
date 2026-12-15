@@ -4,6 +4,10 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder'
 
 // Retain each Blender material as its own surface, with UVs in the same
 // object-space basis as the Cycles bakes. Coordinates in the file are mm.
+export const woodProjections = {
+  oak: { layer: 0, axis: 2, center: [-126, -321], span: [150, 57] },
+  walnut: { layer: 1, axis: 1, center: [0, 0], span: [960, 144] },
+}
 const panels = {
   front: [121, 95.6, 663, 119],
   splash: [121, -65, 610, 199],
@@ -153,13 +157,18 @@ function project(geo, mat) {
     n = geo.attributes.normal
   const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2)
   const panel = panels[mat.userData.panel]
+  const wood = woodProjections[mat.userData.wood]
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i),
       z = p.getZ(i)
     if (panel) uv.setXY(i, 0.5 + (x - panel[0]) / panel[2], 0.5 + (z - panel[1]) / panel[3])
-    else if (mat.userData.wood === 'walnut') uv.setXY(i, 0.5 + x / 960, 0.5 + y / 144)
-    else if (mat.userData.wood === 'oak') uv.setXY(i, 0.5 + (x + 126) / 150, 0.5 + (z + 321) / 57)
+    else if (wood)
+      uv.setXY(
+        i,
+        0.5 + (x - wood.center[0]) / wood.span[0],
+        0.5 + ((wood.axis === 2 ? z : y) - wood.center[1]) / wood.span[1],
+      )
     else if (Math.abs(n.getZ(i)) > 0.7) uv.setXY(i, x / 70.5, y / 70.5)
     else uv.setXY(i, (x + y * 0.8) / 70.5, z / 70.5)
   }
@@ -237,7 +246,7 @@ function crema() {
       v = y * Math.cos(a) - x * Math.sin(a)
     let s = 0.52 * noise(u * 19, v * 13) + 0.3 * noise(u * 58, v * 53) + 0.18 * rand()
     if (d > 0.47 || rand() > 0.993) s *= rand() * 0.86
-    data.set([52 + s * 158, 6 + s * s * 129, 1 + s * s * 45, 255], i * 4)
+    data.set([26 + s * 129, 3 + s * s * 112, 1 + s * s * 25, 255], i * 4)
   }
   const tex = new T.DataTexture(data, n, n)
   tex.magFilter = T.LinearFilter
@@ -245,18 +254,41 @@ function crema() {
   return tex
 }
 
-// Dynamic rigid transforms preserve the static triangle acceleration structures.
-// Each jet tapers under gravity. Its base moves across the crema by a sub-mm shear.
-export function extraction(material) {
-  const root = new T.Group(),
-    actions = []
-  const coffee = new T.MeshPhysicalMaterial({
-    name: 'Espresso ribbons',
-    color: new T.Color(0.29, 0.069, 0.007),
-    roughness: 0.13,
-    ior: 1.34,
-    side: T.DoubleSide,
-  })
+// A shallow, slightly uneven capillary wave. Its edges sit below the crema,
+// so a crest can emerge and subside without a visible cut at the loop seam.
+function waveGeometry() {
+  const wave = new T.RingGeometry(0.82, 1.18, 32, 6)
+  const p = wave.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i)
+    const a = Math.atan2(y, x)
+    const warp = 1 + 0.045 * Math.sin(3 * a) + 0.022 * Math.cos(5 * a)
+    const height = Math.cos(((Math.hypot(x, y) - 1) * Math.PI) / 0.36) ** 2
+    p.setXYZ(i, x * warp, y * warp, height * (0.83 + 0.17 * Math.sin(4 * a)))
+  }
+  wave.computeVertexNormals()
+  return wave
+}
+
+// Animate transforms only. The two tracers can reuse all the static geometry.
+// Distances are in the same millimetres as the spout and the two cup interiors.
+export function extraction() {
+  const root = new T.Group()
+  const actions = []
+  const dynamic = new Set()
+  const liquid = (name, color, roughness) =>
+    new T.MeshPhysicalMaterial({
+      name,
+      color: new T.Color(...color),
+      roughness,
+      ior: 1.34,
+      side: T.DoubleSide,
+    })
+  const coffee = liquid('Espresso ribbons', [0.225, 0.049, 0.006], 0.13)
+  const caramel = liquid('Caramel streaks', [0.33, 0.088, 0.012], 0.15)
+  const eddy = liquid('Espresso impact', [0.105, 0.024, 0.004], 0.19)
+  const froth = liquid('Crema waves', [0.43, 0.142, 0.026], 0.28)
   const foam = new T.MeshPhysicalMaterial({
     name: 'Crema',
     map: crema(),
@@ -265,71 +297,94 @@ export function extraction(material) {
     clearcoatRoughness: 0.21,
     side: T.DoubleSide,
   })
-  for (const [x, y, z, r, ox, hx, hy, s] of [
+  const bead = new T.SphereGeometry(1, 12, 8)
+  const bubble = new T.SphereGeometry(1, 7, 5)
+  const wave = waveGeometry()
+  const receiver = master.settings.lights.find((l) => l.name.startsWith('Inner lip'))?.mask ?? 0
+  function moving(geometry, material) {
+    const mesh = new T.Mesh(geometry, material)
+    mesh.userData.receiver = receiver
+    root.add(mesh)
+    dynamic.add(mesh)
+    return mesh
+  }
+
+  for (const [x, y, z, r, ox, hx, hy, side] of [
     [-46.8, -17.1, -82.35, 37.984, -27.007, -27.778, -14.366, -1],
     [24, -28, -94.35, 27.144, 16.993, 16.478, -14.225, 1],
   ]) {
-    const jet = new T.CylinderGeometry(1, 1, 1, 16, 36, true).rotateX(Math.PI / 2)
+    const pool = new T.RingGeometry(0.001, r, 96, 32)
+    const q = pool.attributes.position
+    for (let i = 0; i < q.count; i++) {
+      const distance = Math.hypot(q.getX(i), q.getY(i))
+      q.setZ(i, 0.49 * Math.exp((distance - r) * 1.8))
+    }
+    pool.computeVertexNormals()
+    const cup = new T.Mesh(pool, foam)
+    cup.position.set(x, y, z)
+    root.add(cup)
+
+    const top = -64,
+      oy = -14.14,
+      fall = z - top
+    const jet = new T.CylinderGeometry(1, 1, 1, 16, 18, true).rotateX(Math.PI / 2)
     const p = jet.attributes.position
-    for (let j = 0; j <= 36; j++) {
-      const t = j / 36,
-        rad = 0.69 + 1.05 * Math.exp(-20 * t) + 0.39 * Math.exp(-18 * (1 - t))
+    for (let j = 0; j <= 18; j++) {
+      const u = j / 18
+      const rad = 0.76 - 0.19 * u + 1.05 * Math.exp(-20 * u) + 0.66 * Math.exp(-18 * (1 - u))
       for (let k = 0; k <= 16; k++) {
         const angle = (Math.PI * k) / 8
-        p.setXYZ(j * 17 + k, rad * Math.sin(angle), -rad * Math.cos(angle), (z + 63) * t)
+        p.setXYZ(j * 17 + k, rad * Math.sin(angle), -rad * Math.cos(angle), (fall - 1) * u)
       }
     }
     jet.computeVertexNormals()
-    const stream = new T.Mesh(jet, material || coffee)
+    const stream = moving(jet, coffee)
     stream.matrixAutoUpdate = false
-    const pool = new T.RingGeometry(0.001, r, 96, 44)
-    const q = pool.attributes.position
-    for (let i = 0; i < q.count; i++) {
-      const X = q.getX(i),
-        Y = q.getY(i)
-      const d = Math.hypot(X + x - hx, Y + y - hy)
-      q.setZ(
-        i,
-        Math.exp(-d * 0.153) * (0.32 * Math.sin(d * 1.75) - 1.23 * Math.exp(-d * d * 0.7)) +
-          0.49 * Math.exp((Math.hypot(X, Y) - r) * 1.8),
-      )
-    }
-    pool.computeVertexNormals()
-    const cup = new T.Mesh(pool, material || foam)
-    cup.position.set(x, y, z)
-    stream.userData.receiver =
-      master.settings.lights.find((l) => l.name.startsWith('Inner lip'))?.mask ?? 0
-    root.add(stream, cup)
+    const pulse = moving(bead, caramel)
+    const impact = moving(bead, eddy)
+    const waves = [moving(wave, froth), moving(wave, froth)]
+    const bubbles = Array.from({ length: 6 }, () => moving(bubble, froth))
     actions.push((t) => {
-      const a = t + s,
-        dx = 0.32 * Math.sin(a * 6) + 0.12 * Math.cos(a * 11),
-        dy = 0.13 * Math.cos(a * 7)
-      const radius = 1 + 0.052 * Math.sin(10 * a)
-      stream.matrix.set(
-        radius,
-        0,
-        (hx - ox + dx) / (z + 63),
-        ox,
-        0,
-        radius,
-        (hy + 14.14 + dy) / (z + 63),
-        -14.14,
-        0,
-        0,
-        1,
-        -64,
-        0,
-        0,
-        0,
-        1,
-      )
+      const a = t + side
+      const width = 1 + 0.106 * Math.sin(7 * a) + 0.056 * Math.cos(13 * a)
+      const dx = hx - ox + 0.73 * Math.sin(5 * a) + 0.27 * Math.cos(11 * a)
+      const dy = hy - oy + 0.44 * Math.cos(6 * a)
+      // Shear around the fixed spout. The lower end stays inside the pool.
+      stream.matrix.set(width, 0, dx / fall, ox, 0, width, dy / fall, oy, 0, 0, 1, top, 0, 0, 0, 1)
       stream.matrixWorldNeedsUpdate = true
-      cup.rotation.z = 0.018 * Math.sin(a * 5)
-      cup.scale.z = 0.82 + 0.18 * Math.cos(12 * a)
+
+      // A thicker, lighter thread accelerates down each jet. At the wrap
+      // it is entirely hidden inside the stream, as are the wave endpoints.
+      const phase = ((t * (8 + side)) / (2 * Math.PI) + (side > 0 ? 0.34 : 0.72)) % 1
+      const u = phase * (0.48 + 0.52 * phase)
+      const swell = Math.sin(Math.PI * phase)
+      const w = width * (0.32 + 0.68 * swell)
+      pulse.position.set(ox + dx * u, oy + dy * u, top + fall * u)
+      pulse.scale.set(w, w, 0.22 + 4.6 * swell)
+      pulse.rotation.set(-dy / fall, dx / fall, 0)
+      const px = ox + dx,
+        py = oy + dy
+      impact.position.set(px, py, z - 0.18)
+      impact.scale.set(2.06 * width, 1.84 * width, 0.46)
+      for (const [i, ring] of waves.entries()) {
+        const age = (phase + 0.5 * i) % 1
+        const radius = 1.25 + 7.1 * age
+        ring.position.set(px, py, z - 0.055)
+        ring.rotation.z = a + 1.7 * i
+        ring.scale.set(radius, radius * 0.93, 0.025 + 0.35 * Math.sin(Math.PI * age) * (1 - age))
+      }
+      for (const [i, speck] of bubbles.entries()) {
+        const angle = a * side + 2.4 * i
+        const radius = 2.1 + 0.76 * i + 0.54 * Math.sin(3 * a + i)
+        const size = 0.18 + 0.23 * (0.5 + 0.5 * Math.sin(i * 7 + 4 * a))
+        speck.position.set(px + radius * Math.cos(angle), py + radius * Math.sin(angle), z)
+        speck.scale.set(size, size, size * 0.61)
+      }
     })
   }
   return {
     root,
+    dynamic,
     update(t) {
       for (const fn of actions) fn(t)
     },

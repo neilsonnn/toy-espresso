@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { mrt, output, pass, screenUV, texture, uniform, velocity, mix } from 'three/tsl'
+import { mrt, output, pass, screenUV, texture, uniform, velocity, mix, step } from 'three/tsl'
 import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu'
 import { upscale, upscaleSpatial } from '@pmndrs/upscaler/three'
 import { loadModel, extraction, environment, maps } from './model.js'
@@ -76,7 +76,9 @@ export async function makeRenderer(canvas, options) {
   const weight = uniform(0)
   const tex = texture(color.texture, screenUV)
   const clean = texture(filter.output, screenUV)
-  const beauty = mix(tex, clean, weight)
+  // Compare the same accumulated paths before and after OIDN.
+  const divider = uniform(0)
+  const beauty = mix(tex, clean, weight.mul(step(divider, screenUV.x)))
   // Only temporal upscaling needs raster depth and velocity. The colour input
   // in every mode is the HDR radiance from the path tracer.
   const guideScene = new T.Scene()
@@ -127,12 +129,16 @@ export async function makeRenderer(canvas, options) {
     camera.updateProjectionMatrix()
     configure()
   }
-  function resolution() {
+  function outputSize() {
     const d = fullPage
       ? Math.min(devicePixelRatio, 2, Math.sqrt((options.megapixels * 1e6) / (width * height)))
       : 1
     const w = Math.max(6, Math.round(width * d)),
       h = Math.max(6, Math.round(height * d))
+    return [w, h]
+  }
+  function resolution() {
+    const [w, h] = outputSize()
     const ratio = options.upscale === 'native' ? 1 : options.ratio
     renderer.setSize(w, h, false)
     pt.renderScale = 1 / ratio
@@ -215,7 +221,9 @@ export async function makeRenderer(canvas, options) {
       denoised = samples
       filterCount++
     }
-    if (wasFiltered !== options.denoise) scaleNode?.upscaler?.resetHistory()
+    const split = options.denoise && options.compare ? 0.5 : 0
+    if (wasFiltered !== options.denoise || divider.value !== split) scaleNode?.upscaler?.resetHistory()
+    divider.value = split
     wasFiltered = options.denoise
     weight.value = options.denoise && denoised ? options.strength : 0
     film.value.set(2 ** options.exposure, options.grain)
@@ -227,6 +235,10 @@ export async function makeRenderer(canvas, options) {
   }
   return {
     camera,
+    outputSize,
+    // A second renderer can read the same model, poses and light transforms
+    // without running a Three path trace or sharing its reconstruction history.
+    world: { originals, lens, scene, env, pour, aim },
     draw,
     size,
     reset,
