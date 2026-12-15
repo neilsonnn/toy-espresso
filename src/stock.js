@@ -89,7 +89,11 @@ export function fixtures(scene, lens, root, options) {
     scene.add(light)
     lights.push({ light, p, q, spec, isFlash, physicalPower })
   }
+  const cups = new T.Vector3(0, -0.09, 0.02)
   return () => {
+    // Match the flash exposure as the Pour camera moves inside one metre.
+    // Keep the original energy for the reference orbit and the wide view.
+    const flashPower = options.flash * Math.min(1, lens.position.distanceToSquared(cups))
     for (const { light, p, q, spec, isFlash, physicalPower } of lights) {
       const frame = spec.tracked ? lens : root
       light.position.copy(p).applyQuaternion(frame.quaternion).add(frame.position)
@@ -99,7 +103,7 @@ export function fixtures(scene, lens, root, options) {
         light.height = (light.width * spec.size[1]) / spec.size[0]
       }
       light.intensity =
-        (physicalPower * (isFlash ? options.flash : 1)) /
+        (physicalPower * (isFlash ? flashPower : 1)) /
         (light.width * light.height * (light.isCircular ? Math.PI / 4 : 1))
       light.updateMatrixWorld()
     }

@@ -61,20 +61,48 @@ test('the handheld camera stays continuous through the loop seam', () => {
   }
 })
 
-test('both jets and both crema surfaces move and meet at the loop seam', () => {
+test('the jets, falling pulses and crema ripples all animate and loop seamlessly', () => {
   const pour = extraction()
   const coords = (t) => {
     pour.update(t)
     pour.root.updateMatrixWorld(true)
-    return pour.root.children.map((m) => m.matrixWorld.toArray())
+    return Array.from(pour.dynamic, (m) => m.matrixWorld.toArray())
   }
   const start = coords(0),
     mid = coords(1.1),
     end = coords(Math.PI * 2)
-  assert.equal(start.length, 4)
+  const moving = Array.from(pour.dynamic)
+  const count = (name) => moving.filter((m) => m.material.name === name).length
+  assert.equal(count('Espresso ribbons'), 2)
+  assert.equal(count('Caramel streaks'), 2)
+  assert.equal(count('Crema waves'), 16)
+  // Keep the moving geometry within the kit's dynamic triangle buffer.
+  assert.ok(moving.reduce((n, m) => n + m.geometry.index.count / 3, 0) < 8192)
   for (const [i, mesh] of start.entries()) {
     assert.ok(mesh.some((v, k) => Math.abs(v - mid[i][k]) > 0.0001))
     assert.ok(mesh.every((v, k) => Math.abs(v - end[i][k]) < 1e-5))
+  }
+})
+
+test('espresso remains connected from each spout to the moving impact point', () => {
+  const pour = extraction()
+  const parts = (name) => Array.from(pour.dynamic).filter((m) => m.material.name === name)
+  const streams = parts('Espresso ribbons')
+  const impacts = parts('Espresso impact')
+  const streaks = parts('Caramel streaks')
+  pour.update(0)
+  const tips = streams.map((m) => m.matrix.elements.slice(12, 15))
+  for (let i = 0; i < 100; i++) {
+    pour.update((2 * Math.PI * i) / 100)
+    streams.forEach((stream, k) => {
+      const m = stream.matrix.elements
+      assert.deepEqual(m.slice(12, 15), tips[k])
+      const impact = impacts[k].position
+      const height = impact.z + 0.18 - m[14]
+      assert.ok(Math.abs(m[12] + m[8] * height - impact.x) < 1e-6)
+      assert.ok(Math.abs(m[13] + m[9] * height - impact.y) < 1e-6)
+      assert.ok(streaks[k].position.z >= impact.z && streaks[k].position.z <= m[14])
+    })
   }
 })
 

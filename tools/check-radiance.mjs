@@ -73,13 +73,32 @@ try {
   )
   assert.ok(!startup.some((n) => n.endsWith('.tza')))
   assert.equal(loads, 1)
+  assert.equal((await status()).playing, 'true')
+  await page.waitForFunction(
+    (n) => +document.querySelector('#panel').dataset.renders > n + 8,
+    +(await status()).renders,
+  )
+  assert.equal((await status()).samples, '0')
+  await page.click('#split')
+  await page.waitForFunction(() =>
+    document.querySelector('#sampleCount').textContent.includes('Raw left'),
+  )
+  assert.equal(await page.getAttribute('#split', 'aria-pressed'), 'true')
+  assert.ok(await page.isHidden('#panel'))
+  await snapshot('playing')
+  await page.click('#split')
+  await page.click('#settings')
+  await page.waitForSelector('#play')
+  assert.equal(await page.isChecked('#play'), true)
+  await snapshot('settings')
   loads = 0
-  await page.goto(url + '?radiance=0')
+  await page.goto(url + '?still&radiance=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached' })
   await page.waitForSelector('#opening', { state: 'detached' })
   await engine('three')
   assert.equal(loads, 0)
   await page.click('#settings')
+  await page.waitForSelector('#play')
   const toggle = page.getByRole('checkbox', { name: 'Denoiser', exact: true })
   const split = page.getByRole('checkbox', { name: 'Compare', exact: true })
   const switches = async (denoise, compare = false) => {
@@ -102,6 +121,10 @@ try {
   await engine('radiance')
   await switches(false)
   assert.ok(await page.isDisabled('#refine'))
+  await page.click('#split')
+  await switches(true, true)
+  await page.click('#split')
+  await switches(false)
   await toggle.click()
   await switches(true)
   assert.equal((await status()).denoiser, 'true')
@@ -120,10 +143,8 @@ try {
   await page.click('#play')
   await toggle.click()
   await switches(true)
-  await page.locator('#viewport').evaluate((el) => {
-    el.value = '50'
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-  })
+  await page.fill('#viewport', '50')
+  await page.press('#viewport', 'Enter')
   await page.waitForFunction(
     () =>
       document.querySelector('#pixels').textContent.includes('324 × 405') &&

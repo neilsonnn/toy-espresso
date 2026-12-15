@@ -8,6 +8,9 @@ const canvas = document.querySelector('canvas')
 const params = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer: coarse) and (hover: none)')
 const defaults = {
+  play: !params.has('still'),
+  orbit: true,
+  view: 'detail',
   viewport: 100,
   radiance: document.documentElement.dataset.defaultRenderer === 'radiance',
   compare: false,
@@ -45,8 +48,6 @@ function layout() {
   // Snap the origin to whole CSS pixels as well as the image dimensions.
   stage.style.marginLeft = Math.floor((innerWidth - frame.width) / 2) + 'px'
   stage.style.marginTop = Math.floor((innerHeight - frame.height) / 2) + 'px'
-  // Keep the slider under the pointer while the stage changes size.
-  document.body.classList.toggle('side-panel', !mobile.matches && innerWidth >= 1080)
   return frame
 }
 function saveView() {
@@ -58,7 +59,6 @@ function saveView() {
   history.replaceState(history.state, '', url)
 }
 layout()
-let paused = !params.has('play') || params.has('still')
 let failed = false
 function fail(e) {
   if (failed) return
@@ -72,13 +72,7 @@ function fail(e) {
 async function main() {
   const gfx = await makeRenderer(canvas, options)
   let kit,
-    resizeUntil = 0,
-    noteTimer
-  function notice(message, pending = false) {
-    clearTimeout(noteTimer)
-    $('rendererName').textContent = message
-    if (!pending) noteTimer = setTimeout(() => ($('rendererName').textContent = ''), 1600)
-  }
+    resizeUntil = 0
   addEventListener('pagehide', (e) => {
     if (!e.persisted) kit?.dispose()
   })
@@ -95,6 +89,7 @@ async function main() {
   }
   resize()
   mobile.addEventListener('change', () => {
+    updateControls()
     resize()
     wake()
   })
@@ -103,104 +98,100 @@ async function main() {
     cancelAnimationFrame(resizing)
     resizing = requestAnimationFrame(resize)
   })
-  // A public build has no kit to load, even when a shared URL requests it.
-  $('radiance').disabled = !defaults.radiance
+  let syncGui, guiLoading
+  const panel = $('panel')
+  const gear = $('settings')
+  const split = $('split')
   function updateControls() {
-    for (const [name, value] of Object.entries(options)) {
-      const input = $(name)
-      if (input.type === 'checkbox') input.checked = value
-      else input.value = value
-      if (input.type === 'range')
-        input.nextElementSibling.value = name === 'viewport' ? value + '%' : value.toFixed(2)
+    split.setAttribute('aria-pressed', String(options.compare))
+    panel.dataset.playing = String(options.play)
+    syncGui?.()
+  }
+  let restoreRaw = false
+  function change(key) {
+    if (['upscale', 'ratio', 'spp'].includes(key)) gfx.configure()
+    if (key === 'denoise' && !options.denoise) {
+      options.compare = false
+      restoreRaw = false
     }
-    $('panel').toggleAttribute('data-kit', options.radiance)
-    $('compare').disabled = !options.denoise
-    $('refine').disabled = !options.denoise || options.compare
-    $('samples').disabled = options.radiance && ($('refine').disabled || !options.refine)
-    $('network').disabled = $('strength').disabled = !options.denoise
-    $('ratio').disabled = options.upscale === 'native'
-    $('sharpness').disabled = ['native', 'bilinear'].includes(options.upscale)
-    $('play').setAttribute('aria-label', paused ? 'Play' : 'Pause')
-  }
-  updateControls()
-  for (const key of Object.keys(options)) {
-    const input = $(key)
-    input.addEventListener('input', () => {
-      options[key] =
-        input.type === 'checkbox'
-          ? input.checked
-          : ['upscale', 'network'].includes(key)
-            ? input.value
-            : Number(input.value)
-      if (['upscale', 'ratio', 'spp'].includes(key)) gfx.configure()
-      if (key === 'denoise') {
-        if (!options.denoise) options.compare = false
-        notice(options.denoise ? 'Denoiser on' : 'Denoiser off')
-      }
-      if (key === 'radiance') {
-        $('kitNotice').textContent = ''
-        if (!options.radiance) kit?.hide()
-        notice(options.radiance ? 'Preparing Radiance…' : 'Three.js · Path tracer', options.radiance)
-        saveView()
-      }
-      if (options.radiance) kit?.reset()
-      if (key === 'viewport') {
-        options.upscale = 'native'
-        saveView()
-      }
-      if (key === 'megapixels' || key === 'viewport') resize()
-      if (['clay', 'bounces', 'network', 'samples'].includes(key)) gfx.reset()
-      wake()
-      updateControls()
-    })
-  }
-  const toggle = (open) => {
-    $('panel').hidden = !open
-    $('settings').setAttribute('aria-expanded', String(open))
-  }
-  $('settings').onclick = () => toggle($('panel').hidden)
-  document.addEventListener('pointerdown', (e) => {
-    if (!$('ui').contains(e.target)) toggle(false)
-  })
-  function view(btn) {
-    for (const el of document.querySelectorAll('[data-view]'))
-      el.setAttribute('aria-pressed', String(btn === el))
-    kit?.reset()
-    cam.select(btn.dataset.view)
-    gfx.reset()
-  }
-  for (const el of document.querySelectorAll('[data-view]')) el.onclick = () => view(el)
-  $('play').onclick = () => {
-    paused = !paused
+    if (key === 'compare') {
+      if (options.compare) restoreRaw = !options.denoise
+      options.denoise = options.compare || !restoreRaw
+    }
+    if (key === 'view') cam.select(options.view)
+    if (key === 'radiance') {
+      $('kitNotice').textContent = ''
+      if (!options.radiance) kit?.hide()
+      saveView()
+    }
+    if (options.radiance) kit?.reset()
+    if (key === 'viewport') {
+      options.upscale = 'native'
+      saveView()
+    }
+    if (key === 'megapixels' || key === 'viewport') resize()
+    if (['clay', 'bounces', 'network', 'samples', 'view'].includes(key)) gfx.reset()
+    wake()
     updateControls()
   }
-  $('reset').onclick = () => {
-    kit?.hide()
-    notice('')
+  function flip(key) {
+    options[key] = !options[key]
+    change(key)
+  }
+  function reset() {
     $('kitNotice').textContent = ''
     Object.assign(options, defaults, { radiance: options.radiance })
+    restoreRaw = false
+    clock = orbitClock = 0
     saveView()
     resize()
-    view(document.querySelector('[data-view=detail]'))
-    updateControls()
+    change('view')
   }
-  addEventListener('keydown', (e) => {
-    if (
-      (e.code === 'KeyR' || e.code === 'KeyD') &&
-      !e.repeat &&
-      !(e.altKey || e.ctrlKey || e.metaKey) &&
-      !e.target.matches('select,textarea,[contenteditable]')
-    ) {
-      e.preventDefault()
-      $(e.code === 'KeyR' ? 'radiance' : 'denoise').click()
-      return
-    }
-    if (e.key === 'Escape') toggle(false)
-    if (e.code === 'Space' && e.target === document.body) {
-      e.preventDefault()
-      $('play').click()
-    }
+  function toggle(open) {
+    gear.setAttribute('aria-expanded', String(open))
+    panel.hidden = !open
+    if (!open || syncGui || guiLoading) return
+    guiLoading = import('./settings.js')
+      .then(({ settings }) => {
+        syncGui = settings($('gui'), options, { localKit: defaults.radiance, mobile, change, reset })
+        syncGui()
+      })
+      .catch((error) => {
+        guiLoading = null
+        console.error(error)
+        $('kitNotice').textContent = 'Could not load settings. Reopen to retry.'
+      })
+  }
+  updateControls()
+  gear.onclick = () => toggle(panel.hidden)
+  split.onclick = () => flip('compare')
+  document.addEventListener('pointerdown', (e) => {
+    if (!panel.hidden && !$('ui').contains(e.target)) toggle(false)
   })
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.code === 'Escape' && !panel.hidden) {
+        toggle(false)
+        gear.focus({ preventScroll: true })
+        return
+      }
+      if (
+        e.repeat ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.matches('select,textarea,input:not([type=checkbox]),[contenteditable]')
+      )
+        return
+      if (e.code === 'KeyR' && defaults.radiance) flip('radiance')
+      else if (e.code === 'KeyD') flip('denoise')
+      else if (e.code === 'Space' && e.target === document.body) flip('play')
+      else return
+      e.preventDefault()
+    },
+    { capture: true },
+  )
   // After the last input, let the camera ease into place and trace to the sample limit.
   let idleAt = Infinity
   function wake() {
@@ -215,6 +206,7 @@ async function main() {
   let frames = 0,
     last = 0,
     clock = 0,
+    orbitClock = 0,
     fpsAt = 0,
     live = false,
     submitted = false,
@@ -243,15 +235,19 @@ async function main() {
     const dt = Math.min(0.25, (now - last) * 0.001)
     last = now
     const done = options.radiance ? kit?.settled() : gfx.active().samples >= options.samples
-    if (live && (paused || !options.speed) && now > idleAt && done) {
+    if (live && !options.play && now > idleAt && done) {
       frames = 0
       fpsAt = now
       $('fps').textContent = options.radiance ? 'Paused' : gfx.active().samples + ' spp'
       requestAnimationFrame(loop)
       return
     }
-    if (!paused && live) clock = (clock + dt * options.speed * 0.25) % 1
-    cam.update(clock, dt)
+    if (live && options.play) {
+      const step = (dt * options.speed) / 4
+      clock = (clock + step) % 1
+      if (options.orbit) orbitClock = (orbitClock + step) % 1
+    }
+    cam.update(orbitClock, dt)
     let stats,
       alternate = false
     if (options.radiance) {
@@ -267,7 +263,6 @@ async function main() {
           requestAnimationFrame(loop)
           return
         }
-        if (live && $('kitNotice').textContent) notice('Radiance · ' + stats.status)
         $('kitNotice').textContent = ''
         alternate = true
       } catch (error) {
@@ -276,7 +271,6 @@ async function main() {
         kit = null
         options.radiance = false
         $('kitNotice').textContent = error.message || 'Radiance could not start. Using Three.js.'
-        notice('Radiance unavailable · Three.js active')
         updateControls()
         saveView()
         wake()
@@ -290,12 +284,12 @@ async function main() {
       }
       stats = gfx.active()
     }
-    if ($('panel').dataset.renderer !== (alternate ? 'radiance' : 'three')) {
+    if (panel.dataset.renderer !== (alternate ? 'radiance' : 'three')) {
       fpsAt = performance.now()
       frames = 0
       $('fps').textContent = ''
     }
-    $('panel').dataset.renderer = alternate ? 'radiance' : 'three'
+    panel.dataset.renderer = alternate ? 'radiance' : 'three'
     $('sampleCount').textContent = alternate
       ? 'Radiance · ' + stats.status
       : 'Path traced · ' +
@@ -306,11 +300,11 @@ async function main() {
             ? ' · Raw left · OIDN right'
             : ' · OIDN ' + options.network
           : ' · Raw')
-    $('panel').dataset.samples = stats.samples
-    $('panel').dataset.renders = stats.renders
-    $('panel').dataset.dispatches = stats.dispatches ?? 0
-    $('panel').dataset.denoiser = String(stats.denoiser)
-    $('panel').dataset.reconstruction = String(!!stats.upscaler)
+    panel.dataset.samples = stats.samples
+    panel.dataset.renders = stats.renders
+    panel.dataset.dispatches = stats.dispatches ?? 0
+    panel.dataset.denoiser = String(stats.denoiser)
+    panel.dataset.reconstruction = String(!!stats.upscaler)
     if (!submitted && (alternate || gfx.ready() || now - fpsStart > 4500) && ++readyFrames >= 2) {
       submitted = true
       // Keep the opening pose fixed through the last blended frame. Wait

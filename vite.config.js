@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.endsWith('/libs/lil-gui.module.min.js')) return 'settings'
           if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('/node_modules/')) return 'effects'
         },

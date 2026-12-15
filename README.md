@@ -2,7 +2,7 @@
 
 [![Linea Classic EE, first frame](public/radiance-portrait.webp)](public/radiance-portrait.webp)
 
-An interactive WebGPU path trace of the La Marzocco Linea Classic EE from the Crema Blender scene. The camera starts on the reference composition and accumulates 64 samples. Play follows the four-second Blender move with the flash attached to the camera. Drag to orbit, scroll or pinch to zoom, and double-click to reframe.
+An interactive WebGPU path trace of the La Marzocco Linea Classic EE from the Crema Blender scene. The espresso pours as soon as the preview fades. The camera follows the four-second Blender loop with the flash attached. Drag to orbit, scroll or pinch to zoom, and double-click to reframe.
 
 ## Run locally
 
@@ -15,11 +15,15 @@ npm run dev
 
 To serve the production build, run `npm run build` and `npm run preview`. A static host can serve the contents of `dist/` at any subdirectory.
 
+## Controls
+
+The split circle in the bottom right compares raw and denoised output. The gear beside it opens lil-gui, which loads on first use. Press Escape or click outside to close it. The **Camera** menu switches between Detail, Pour and Wide.
+
 ## Framing and speed
 
 - **Desktop** keeps the original 4:5 photo framing. In Render settings, **Viewport** changes the size of the centered canvas from 25% to 100% of the largest frame that fits. Picking a size returns to native rendering with one output pixel per CSS pixel. The camera framing stays fixed. Append `?viewport=50` to open at half width and height, tracing one quarter as many pixels.
 - **Mobile** fills the page in either orientation. Touch devices with coarse pointers and no hover use an adjustable output limit. The desktop viewport setting has no effect here.
-- **Play** runs the orbit. Pause to accumulate clean detail at the current pose. Add `?play` to start moving after the poster fades.
+- **Play** or **Space** pauses and resumes both the pour and camera. Pausing lets the frame converge to 64 samples by default. Use `?still` to open paused. Turn off **Motion → Camera orbit** to hold the framing while the pour continues.
 - **Samples per frame** controls the work submitted per update. **Paused samples** controls convergence. **Path bounces** sets the total depth. Lowering these settings can increase noise or remove reflections.
 - **Upscaling** is optional and independent of the canvas dimensions. Compare Temporal, Spatial, Bilinear and Native. The pixel readout shows the traced and displayed sizes when they differ. The temporal mode uses a depth and motion pass.
 - **Denoiser** or **D** toggles the current renderer’s filter. **Compare** shows the same frame raw on the left and filtered on the right. Turning denoising off exits the split view. Both renderers share these settings.
@@ -29,17 +33,17 @@ To serve the production build, run `npm run build` and `npm run preview`. A stat
 
 Press **R** or use **Render settings → Radiance renderer**. The switch preserves the camera, playback position and denoiser settings. Radiance uses its own learned reconstruction. Enable **Refine when still** for progressive integration when denoising the full frame. **Live samples** sets the sample count for Radiance independently of the Three.js settings.
 
-On localhost, the viewer starts in Radiance when the kit is installed. Other builds use Three.js and OIDN by default. Add `?radiance=0` to start in Three.js, or `?viewport=50&play` for a smaller moving frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
+On localhost, the viewer starts in Radiance when the kit is installed. Other builds use Three.js and OIDN by default. Add `?radiance=0` to start in Three.js, or `?viewport=50` for a smaller moving frame. The first switch compiles the shaders and builds the scene hierarchy. Resizing rebuilds the kit at the new resolution. The original renderer remains available if the kit fails to start.
 
 The optional script and learned weights stay outside the repository and production build. The local Vite dev and preview servers read `../.espresso-radiance/radiance-kit/radiance.js` or the file named by `RADIANCE_KIT`. With the server running, use `node tools/check-radiance.mjs` to exercise both directions of the switch in Chrome.
 
-Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The local adapter extends the kit’s material lookup with a small WGSL sampler. Both renderers use the same oak and walnut WebP images and projection coordinates. The shader samples the same images for primary visibility and reflected rays. The original kit on disk is unchanged. The kit has a different display transform and simpler material inputs for other surfaces. Three.js retains the full texture maps, object-linked lighting and AgX look.
+Radiance uses its own geometry, motion and lighting buffers. Visibility is full resolution and lighting runs on a grid with half the width and height. The adapter supplies the evaluated meshes, calibrated linear material factors, a subset of the scratch facets, moving streams, camera, flash, unlinked area lights and a reduced HDR environment. The local adapter extends the kit’s material lookup with a small WGSL sampler. Both renderers share the oak and walnut WebP images and the procedural crema texture. The shader samples the same images for primary visibility and reflected rays. The original kit on disk is unchanged. The kit has a different display transform and simpler material inputs for other surfaces. Three.js retains the full texture maps, object-linked lighting and AgX look.
 
 ## Rendering
 
 [Three GPU Path Tracer](https://github.com/gkjohnson/three-gpu-pathtracer) traces the mesh in metres. The exporter keeps separate geometry for light receivers sharing one material and preserves the small scoring ribbons. The bundled maps sample Cycles materials in object space. The GGX conversion matches the two roughness axes at each finish's mean roughness. The display transform uses a 48³ LUT sampled from Blender's AgX Medium High Contrast look and custom curves.
 
-The source settings include 64 samples, eight bounces, two diffuse, five glossy, three transmission, eight transparent, direct and indirect clamps of 34 and 12, and −1.328 EV. The web image approximates the Blender material graphs, texture filtering, lens scatter and grain. The pour uses animated meshes and procedural crema.
+The source settings include 64 samples, eight bounces, two diffuse, five glossy, three transmission, eight transparent, direct and indirect clamps of 34 and 12, and −1.328 EV. The web image approximates the Blender material graphs, texture filtering, lens scatter and grain. The pour is procedural. Both renderers animate tapered jets, pulses of lighter espresso, small bubbles and expanding ripples at the impact points. The coffee level stays constant across the loop. For the Pour close-up, flash energy scales with the squared camera distance inside one metre to preserve the crema highlights.
 
 The rig has 116 area lights, including 30 restricted to particular objects. The tracer estimates direct lighting by sampling one source at a bounce. It still scans the light list to compute weights and test for hits. The Vite adapter in `tools/cycles-lights.mjs` adds light linking and per-lobe controls to version 0.0.30. Check the adapter and auxiliary texture packing before upgrading the tracer.
 

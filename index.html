@@ -171,173 +171,22 @@
       addEventListener('espresso-ready', () => removeEventListener('resize', syncPoster), { once: true })
       setTimeout(() => document.getElementById('loading')?.classList.add('running'), 30)
     </script>
-    <div id="rendererName" role="status"></div>
     <div id="ui">
-      <section id="panel" class="glass" aria-label="Render settings" hidden>
-        <header>
-          <div>
-            <h1>Linea Classic EE</h1>
-            <span class="status">WebGPU <span id="fps"></span></span>
-          </div>
-          <button id="reset">Reset</button>
-        </header>
-        <div class="group">
-          <label id="rendererSwitch"
-            >Radiance renderer<input
-              type="checkbox"
-              id="radiance"
-              aria-keyshortcuts="R"
-              title="Switch renderers (R)"
-          /></label>
-          <label
-            >Denoiser<input
-              id="denoise"
-              type="checkbox"
-              aria-keyshortcuts="D"
-              title="Toggle denoising (D)"
-          /></label>
-          <label>Compare<input type="checkbox" id="compare" title="Raw left, denoised right" /></label>
-          <div id="kitNotice" role="status"></div>
-          <div id="sampleCount" aria-live="off">Building path tracer…</div>
-          <label id="viewportControl">
-            Viewport
-            <input type="range" id="viewport" min="25" max="100" step="5" aria-describedby="pixels" />
-            <output for="viewport">100%</output>
-          </label>
-          <div id="pixels"></div>
-          <div class="kit-options">
-            <div class="kit-info">Full-resolution visibility · Half-scale lighting</div>
-            <label
-              >Live samples<select id="radianceSpp">
-                <option>1</option>
-                <option>2</option>
-                <option>4</option>
-                <option>8</option>
-              </select></label
-            >
-            <label>Refine when still<input type="checkbox" id="refine" /></label>
-          </div>
-          <div class="three-options">
-            <label
-              >OIDN network<select id="network">
-                <option value="fast">Fast</option>
-                <option value="balanced">Balanced</option>
-              </select></label
-            >
-            <label
-              >Denoise mix<input id="strength" type="range" min="0" max="1" step=".01" /><output></output
-            ></label>
-            <label
-              >Samples per frame<select id="spp">
-                <option>1</option>
-                <option>2</option>
-                <option>4</option>
-                <option>8</option>
-              </select></label
-            >
-          </div>
-          <label
-            >Path bounces<select id="bounces">
-              <option>2</option>
-              <option>3</option>
-              <option>4</option>
-              <option>6</option>
-              <option>8</option>
-              <option>12</option>
-            </select></label
-          >
-          <label
-            >Paused samples<select id="samples">
-              <option>8</option>
-              <option>16</option>
-              <option>32</option>
-              <option>64</option>
-              <option>128</option>
-              <option>256</option>
-            </select></label
-          >
-        </div>
-        <div class="group">
-          <label
-            >Upscaling
-            <select id="upscale">
-              <option value="temporal">Temporal</option>
-              <option value="spatial">Spatial</option>
-              <option value="bilinear">Bilinear</option>
-              <option value="native">Native</option>
-            </select>
-          </label>
-          <label
-            >Render scale
-            <select id="ratio">
-              <option value="1">100%</option>
-              <option value="1.25">80%</option>
-              <option value="1.5">67%</option>
-              <option value="1.7">59%</option>
-              <option value="2">50%</option>
-              <option value="3">33%</option>
-            </select>
-          </label>
-          <label id="limitControl"
-            >Output limit
-            <select id="megapixels">
-              <option value="1">1 MP</option>
-              <option value="2.56">2.56 MP</option>
-              <option value="4.2">4.2 MP</option>
-              <option value="8.3">8.3 MP</option>
-            </select>
-          </label>
-          <label
-            >Sharpness<input id="sharpness" type="range" min="0" max="1" step=".01" /><output></output
-          ></label>
-        </div>
-        <details>
-          <summary>Lighting &amp; finish</summary>
-          <div class="group">
-            <label
-              ><span>Flash width (mm)</span
-              ><input id="softness" type="range" min="10" max="120" step="1" /><output></output></label
-            ><label
-              >Flash<input id="flash" type="range" min="0" max="2.5" step=".01" /><output></output
-            ></label>
-            <label
-              >Environment<input id="ambient" type="range" min="0" max="3" step=".01" /><output></output
-            ></label>
-            <label
-              >Exposure<input id="exposure" type="range" min="-4" max="2" step=".001" /><output></output
-            ></label>
-            <label
-              >Steel wear<input id="wear" type="range" min="0" max="3" step=".01" /><output></output
-            ></label>
-            <label
-              >Film grain<input id="grain" type="range" min="0" max="2" step=".01" /><output></output
-            ></label>
-            <label>Clay study<input id="clay" type="checkbox" /></label>
-          </div>
-        </details>
-        <div class="group">
-          <label
-            >Orbit speed<input id="speed" type="range" min="0" max="2" step=".05" /><output></output
-          ></label>
-        </div>
-        <footer>
-          Drag to turn · Pinch or scroll to zoom · Double-click to reframe · R to switch renderers · D to
-          toggle denoising
-        </footer>
-      </section>
-      <nav class="glass" aria-label="Camera controls">
-        <button id="play" aria-label="Play" title="Pause or play (Space)">
-          <svg viewBox="0 0 20 20" fill="currentColor">
-            <path id="pauseIcon" d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z" />
-            <path id="playIcon" d="M5 3l11 7-11 7z" />
+      <div id="actions">
+        <button
+          type="button"
+          id="split"
+          aria-label="Compare denoising"
+          title="Compare raw (left) and denoised (right)"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.75" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path fill="currentColor" d="M12 3.25a8.75 8.75 0 0 1 0 17.5Z" />
           </svg>
         </button>
-        <div id="views">
-          <button data-view="detail" aria-pressed="true">Detail</button>
-          <button data-view="pour" aria-pressed="false">Pour</button>
-          <button data-view="whole" aria-pressed="false">Wide</button>
-        </div>
         <button
+          type="button"
           id="settings"
           aria-label="Render settings"
           title="Render settings"
@@ -345,18 +194,30 @@
           aria-controls="panel"
         >
           <svg
-            viewBox="0 0 20 20"
-            stroke="currentColor"
-            stroke-width="1.55"
+            viewBox="0 0 24 24"
             fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
             stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <path d="M2 6h4m4 0h8M2 14h9m4 0h3" />
-            <circle cx="8" cy="6" r="2" />
-            <circle cx="13" cy="14" r="2" />
+            <path
+              d="M10 2.7h4l.6 2.1 1.8 1 2.1-.5 2 3.4-1.5 1.6v3.4l1.5 1.6-2 3.4-2.1-.5-1.8 1-.6 2.1h-4l-.6-2.1-1.8-1-2.1.5-2-3.4L5 13.7v-3.4L3.5 8.7l2-3.4 2.1.5 1.8-1Z"
+            />
+            <circle cx="12" cy="12" r="3.1" />
           </svg>
         </button>
-      </nav>
+      </div>
+      <section id="panel" aria-label="Render settings" hidden>
+        <header><strong>Linea Classic EE</strong><span id="fps"></span></header>
+        <div id="gui"></div>
+        <div id="stats">
+          <div id="sampleCount"></div>
+          <div id="pixels"></div>
+          <div id="kitNotice" role="status"></div>
+        </div>
+      </section>
     </div>
     <div id="error" role="alert"></div>
     <noscript>Enable JavaScript to explore the interactive model.</noscript>

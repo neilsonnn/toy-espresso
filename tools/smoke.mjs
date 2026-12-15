@@ -47,7 +47,7 @@ async function check(mobile) {
     console.log(mobile ? 'Mobile' : 'Desktop', dims, await page.textContent('#pixels'))
     assert.deepEqual(problems, [])
   }
-  await page.goto(url + '?radiance=0' + (mobile ? '&viewport=50' : ''))
+  await page.goto(url + '?still&radiance=0' + (mobile ? '&viewport=50' : ''))
   await page.waitForSelector('body[data-ready]', { state: 'attached' })
   await page.waitForSelector('#opening', { state: 'detached' })
   await settled(mobile ? 390 : 720, mobile ? 844 : 900)
@@ -68,13 +68,26 @@ async function check(mobile) {
       resources.includes('rt_hdr_calb_cnrm.tza'),
   )
   await snapshot(mobile ? 'phone-ui' : 'desktop-ui')
+  assert.deepEqual(
+    await page.locator('button:visible').evaluateAll((buttons) => buttons.map((b) => b.id)),
+    ['split', 'settings'],
+  )
+  assert.ok(!resources.some((file) => file.startsWith('settings-')))
+  await page.click('#split')
+  await page.waitForFunction(() =>
+    document.getElementById('sampleCount').textContent.includes('Raw left'),
+  )
+  assert.equal(await page.getAttribute('#split', 'aria-pressed'), 'true')
+  assert.ok(await page.isHidden('#panel'))
+  await page.click('#split')
   await page.click('#settings')
+  await page.waitForSelector('#panel .lil-gui')
   const kitAvailable = (await page.getAttribute('html', 'data-default-renderer')) === 'radiance'
-  assert.equal(await page.locator('#rendererSwitch').isVisible(), kitAvailable)
-  assert.equal(await page.locator('#radiance').isEnabled(), kitAvailable)
-  assert.equal(await page.locator('#viewportControl').isVisible(), !mobile)
-  assert.equal(await page.locator('#limitControl').isVisible(), mobile)
+  assert.equal(await page.locator('#radiance').isVisible(), kitAvailable)
+  assert.equal(await page.locator('#viewport').isVisible(), !mobile)
+  assert.equal(await page.locator('#megapixels').isVisible(), mobile)
   if (mobile) {
+    await snapshot('phone-settings')
     await page.click('#settings')
     await page.setViewportSize({ width: 844, height: 390 })
     await settled(844, 390, 64, +state.renders)
@@ -82,10 +95,8 @@ async function check(mobile) {
     await page.close()
     return
   }
-  await page.locator('#viewport').evaluate((el) => {
-    el.value = '50'
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-  })
+  await page.fill('#viewport', '50')
+  await page.press('#viewport', 'Enter')
   await settled(360, 450, 64, +state.renders)
   assert.equal(new URL(page.url()).searchParams.get('viewport'), '50')
   await snapshot('desktop-half')
@@ -95,15 +106,18 @@ async function check(mobile) {
   await page.click('#denoise')
   await page.waitForSelector('#panel[data-denoiser=true]')
   assert.equal(raw.renders, (await status()).renders)
+  await page.getByRole('button', { name: 'Path tracing' }).click()
   await page.selectOption('#samples', '8')
   await settled(360, 450, 8, +raw.renders)
   const oldModel = +(await status()).renders
-  await page.selectOption('#network', 'fast')
+  await page.selectOption('#network', { label: 'Fast' })
   await settled(360, 450, 8, oldModel)
   await page.waitForFunction(() => document.getElementById('sampleCount').textContent.includes('fast'))
+  await page.getByRole('button', { name: 'Path tracing' }).click()
+  await page.getByRole('button', { name: 'Upscaling' }).click()
   for (const mode of ['spatial', 'bilinear', 'temporal', 'native']) {
     const before = +(await status()).renders
-    await page.selectOption('#upscale', mode)
+    await page.selectOption('#upscale', { label: mode[0].toUpperCase() + mode.slice(1) })
     await settled(360, 450, 8, before)
     const reconstructed = ['spatial', 'temporal'].includes(mode)
     await page.waitForFunction(
@@ -115,15 +129,16 @@ async function check(mobile) {
       mode === 'native' ? /360 × 450 · 1×/ : /240 × 300 → 360 × 450/,
     )
   }
-  await page.click('#settings')
   await page.click('#play')
   await page.waitForFunction(
     () =>
-      document.getElementById('play').ariaLabel === 'Pause' &&
+      document.getElementById('play').checked &&
       document.querySelector('#panel').dataset.samples === '4',
   )
   await page.click('#play')
-  await page.click('[data-view=pour]')
+  await page.selectOption('#view', { label: 'Pour' })
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#panel', { state: 'hidden' })
   await page.waitForTimeout(850)
   await settled(360, 450, 8)
   await snapshot('pour')

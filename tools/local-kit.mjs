@@ -4,15 +4,15 @@ import { resolve } from 'node:path'
 // Extend just the embedded material lookup in the served copy of kit 3adeb4ec.
 // Both visibility and later path vertices call paint(). The kit on disk,
 // tracing algorithms and learned filter stay unchanged.
-function withWood(source) {
+function withMaps(source) {
   const paint = 'fn paint('
   const kind = 'let kind = i32(s.style.x);'
   if (source.split(paint).length !== 2 || source.split(kind).length !== 2)
     throw Error('Radiance material interface changed')
-  const wood = readFileSync(new URL('./radiance-wood.wgsl', import.meta.url), 'utf8')
-  const branch = ' if(kind==100 || kind==101){return vec4f(cremaWood(u32(kind-100),p),mat.w);}'
+  const maps = readFileSync(new URL('./radiance-maps.wgsl', import.meta.url), 'utf8')
+  const branch = ' if(kind>=100 && kind<104){return vec4f(cremaMap(u32(kind-100),p),mat.w);}'
   return source
-    .replace(paint, () => JSON.stringify(wood).slice(1, -1) + paint)
+    .replace(paint, () => JSON.stringify(maps).slice(1, -1) + paint)
     .replace(kind, kind + branch)
 }
 
@@ -38,7 +38,7 @@ export function localKit() {
       res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
       res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
       res.setHeader('Cache-Control', 'private, no-store')
-      res.end(req.method === 'GET' ? withWood(readFileSync(file, 'utf8')) : undefined)
+      res.end(req.method === 'GET' ? withMaps(readFileSync(file, 'utf8')) : undefined)
     })
   }
   return {

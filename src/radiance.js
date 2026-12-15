@@ -22,11 +22,9 @@ async function kit() {
 // Radiance accepts linear material factors and explicit corner normals.
 // Use the calibrated means, not the scale factors used to decode Three maps.
 function finish(R, m) {
-  if (m.name === 'Crema') return R.matte([0.43, 0.135, 0.025], 0.32)
   const p = master.materials[m.name]
   if (!p) return R.matte(m.color.toArray(), m.roughness, m.metalness)
   const material = R.matte(p.color, p.roughness, p.metalness)
-  if (m.userData.wood) material.pattern = 100 + woodProjections[m.userData.wood].layer
   if (m.userData.panel) {
     material.pattern = 2
     material.frequency = 14
@@ -113,25 +111,56 @@ function camera(lens) {
 
 // Share the decoded Three texture images. Keep the packed data local to
 // the Radiance scene and use its existing extra image storage.
-function woodImages(originals) {
-  const materials = Array.from(originals.values())
-  const images = Object.entries(woodProjections).map(([name, projection]) => ({
-    ...projection,
-    image: materials.find((m) => m.userData.wood === name).map.image,
-  }))
-  let offset = images.length * 8
-  const words = offset + images.reduce((sum, { image }) => sum + image.width * image.height, 0)
-  const data = new Uint8Array(Math.ceil(words / 4) * 16)
-  for (const { image, layer, axis, center, span } of images) {
-    const { width, height } = image
-    const ctx = new OffscreenCanvas(width, height).getContext('2d')
-    ctx.drawImage(image, 0, 0)
-    new Uint32Array(data.buffer, layer * 32, 4).set([width, height, offset, axis])
-    new Float32Array(data.buffer, layer * 32 + 16, 4).set([...center, ...span])
-    data.set(ctx.getImageData(0, 0, width, height).data, offset * 4)
-    offset += width * height
+function detailImages(originals) {
+  const projections = new Array(Object.keys(woodProjections).length)
+  const patterns = new Map()
+  const images = new Map()
+  for (const [mesh, mat] of originals) {
+    let projection = woodProjections[mat.userData.wood]
+    if (mat.name === 'Crema') {
+      const diameter = mesh.geometry.parameters.outerRadius * 2
+      projection = {
+        layer: projections.length,
+        axis: 1,
+        center: [mesh.position.x, mesh.position.y],
+        span: [diameter, diameter],
+      }
+    }
+    if (!projection) continue
+    const image = mat.map.image
+    patterns.set(mesh, 100 + projection.layer)
+    projections[projection.layer] = { ...projection, image }
+    images.set(image, 0)
   }
-  return data
+  // Both cups reference the same linear crema map at different scales.
+  // Each projection needs two vec4 records, each RGBA texel one word.
+  let words = projections.length * 8
+  for (const image of images.keys()) {
+    images.set(image, words)
+    words += image.width * image.height
+  }
+  const detail = new Uint8Array(Math.ceil(words / 4) * 16)
+  for (const { image, axis, center, span, layer } of projections) {
+    new Uint32Array(detail.buffer, layer * 32, 4).set([
+      image.width,
+      image.height,
+      images.get(image),
+      axis,
+    ])
+    new Float32Array(detail.buffer, layer * 32 + 16, 4).set([...center, ...span])
+  }
+  for (const [image, offset] of images) {
+    if (image.data) {
+      // Three's generated DataTexture is already linear and bottom-up.
+      detail.set(image.data, offset * 4)
+    } else {
+      const { width, height } = image
+      const ctx = new OffscreenCanvas(width, height).getContext('2d')
+      ctx.drawImage(image, 0, 0)
+      detail.set(ctx.getImageData(0, 0, width, height).data, offset * 4)
+    }
+  }
+  return { detail, patterns }
 }
 
 function makeScene(R, world) {
@@ -140,15 +169,20 @@ function makeScene(R, world) {
   pour.update(0)
   scene.updateMatrixWorld(true)
   const fixed = new R.Mesh()
-  const streams = []
+  const flow = []
+  const { detail, patterns } = detailImages(originals)
   for (const [o, m] of originals) {
-    if (m.name === 'Espresso ribbons') {
-      streams.push([o, finish(R, m)])
+    if (pour.dynamic.has(o)) {
+      o.geometry.computeBoundingBox()
+      const center = o.geometry.boundingBox.getCenter(new Vector3())
+      flow.push([o, finish(R, m), center])
       continue
     }
     // Glass in the kit is solid. Leave the thin transparent gauge film open.
     if (m.name.startsWith('Dial cover')) continue
-    const slot = fixed.material(finish(R, m))
+    const surface = finish(R, m)
+    if (patterns.has(o)) surface.pattern = patterns.get(o)
+    const slot = fixed.material(surface)
     if (o.isInstancedMesh) {
       const local = new Matrix4()
       for (let i = 0; i < o.count; i++) {
@@ -168,7 +202,7 @@ function makeScene(R, world) {
     controls: R.defaults(),
     camera: camera(lens),
     ...environment(world.env),
-    detail: woodImages(originals),
+    detail,
     exposure: 1,
     dynamic(mesh, current, previous) {
       for (const l of lights) {
@@ -190,8 +224,8 @@ function makeScene(R, world) {
           })
         }
       }
-      for (const [i, [o, mat]] of streams.entries()) {
-        const translation = current.tips[i].map((v, k) => (previous.tips?.[i]?.[k] ?? v) - v)
+      for (const [i, [o, mat]] of flow.entries()) {
+        const translation = current.flow[i].map((v, k) => (previous.flow?.[i]?.[k] ?? v) - v)
         const slot = mesh.material(mat, { translation, angle: 0 })
         triangles(mesh, o, slot, o.matrixWorld)
       }
@@ -203,7 +237,8 @@ function makeScene(R, world) {
       state.camera = camera(lens)
       const s = state.controls
       s.pose = [...flash.position.toArray(), ...flash.quaternion.toArray()]
-      s.tips = streams.map(([o]) => new Vector3(0, 0, -12).applyMatrix4(o.matrixWorld).toArray())
+      // Track each moving surface independently for the temporal denoiser.
+      s.flow = flow.map(([o, , center]) => center.clone().applyMatrix4(o.matrixWorld).toArray())
       s.intensity = options.ambient
       s.size = options.softness * 0.001
       s.x = options.flash

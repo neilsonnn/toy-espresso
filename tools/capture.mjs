@@ -25,7 +25,7 @@ try {
       (process.env.URL || 'http://127.0.0.1:5173/') + '?still&radiance=' + Number(radiance),
     )
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 40000 })
-    await page.addStyleTag({ content: '#ui,#rendererName{display:none!important}' })
+    await page.addStyleTag({ content: '#ui{display:none!important}' })
     const active = await page.getAttribute('#panel', 'data-renderer')
     if (active !== engine) throw Error('Expected ' + engine + ' but loaded ' + active)
     await page.waitForFunction(
